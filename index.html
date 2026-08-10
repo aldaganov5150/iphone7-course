@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Разбор схемы iPhone 7 (D10) — курс</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #f1e7d0;
+    --panel: #faf4e6;
+    --panel-2: #ece0c4;
+    --line: #d6c49e;
+    --accent: #8a4a2b;
+    --accent-dim: #c19a72;
+    --text: #2b2117;
+    --text-dim: #7a6c54;
+    --ok: #3f7d4a;
+    --ok-bg: #e6efe0;
+    --bad: #a13d3d;
+    --bad-bg: #f5e6e0;
+    --mono: "JetBrains Mono", "Courier New", ui-monospace, Consolas, monospace;
+    --sans: "Times New Roman", Times, Georgia, "Liberation Serif", serif;
+    --display: "Times New Roman", Times, Georgia, "Liberation Serif", serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--sans);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1, "lnum" 1;
+  }
+  body{
+    min-height:100vh;
+  }
+  .shell{max-width:980px;margin:0 auto;padding:28px 20px 60px;}
+
+  header{
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:var(--panel);
+    padding:26px 28px;
+    margin-bottom:22px;
+    position:relative;
+    box-shadow:0 1px 2px rgba(0,0,0,0.2), 0 8px 24px rgba(0,0,0,0.25);
+  }
+  header::before{
+    content:"";
+    position:absolute; left:0; top:0; bottom:0; width:5px;
+    border-radius:14px 0 0 14px;
+    background:var(--accent);
+  }
+  header .eyebrow{
+    font-family:var(--mono);
+    font-size:14.38px;
+    color:var(--accent);
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    margin-bottom:10px;
+    font-weight:500;
+  }
+  header h1{
+    margin:0 0 8px 0;
+    font-family:var(--display);
+    font-weight:800;
+    font-size:35px;
+    letter-spacing:-0.3px;
+    color:var(--text);
+  }
+  header p{margin:0;color:var(--text-dim);font-size:18.12px;line-height:1.5;}
+
+  .layout{display:grid; grid-template-columns: 240px 1fr; gap:20px;}
+  @media (max-width:720px){ .layout{grid-template-columns:1fr;} }
+  .layout > *{min-width:0;}
+
+  nav.days, details.days{
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:var(--panel);
+    padding:8px;
+    align-self:start;
+    position:sticky; top:16px;
+    max-height:calc(100vh - 32px);
+    overflow-y:auto;
+    box-shadow:0 1px 2px rgba(0,0,0,0.2);
+  }
+  @media (max-width:720px){
+    nav.days, details.days{
+      position:static;
+      max-height:none;
+      overflow-y:visible;
+    }
+  }
+  .days-summary{
+    font-family:var(--mono); font-size:13.75px; color:var(--accent);
+    text-transform:uppercase; letter-spacing:1.5px;
+    padding:10px 10px; cursor:pointer; user-select:none;
+    display:flex; align-items:center; justify-content:space-between;
+    font-weight:600;
+  }
+  .days-summary::after{ content:"▾"; font-size:15px; }
+  details[open] > .days-summary::after{ content:"▴"; }
+  @media (min-width:721px){
+    .days-summary{ pointer-events:none; }
+    .days-summary::after{ display:none; }
+  }
+  .day-btn{
+    display:flex; align-items:center; gap:10px;
+    width:100%; text-align:left;
+    background:none; border:none; color:var(--text);
+    font-family:var(--sans); font-size:16.88px; font-weight:500;
+    padding:10px 10px; cursor:pointer; border-radius:9px;
+  }
+  .day-btn:hover:not(:disabled){background:var(--panel-2);}
+  .day-btn .num{
+    font-family:var(--mono); color:var(--accent); font-size:15px; font-weight:600;
+    background:var(--panel-2); border-radius:7px; width:24px; height:24px;
+    display:flex; align-items:center; justify-content:center; flex:0 0 auto;
+  }
+  .day-btn.active{background:rgba(122,162,247,0.14);}
+  .day-btn.active .num{background:var(--accent); color:#faf4e6;}
+  .day-btn:disabled{color:var(--text-dim); cursor:not-allowed; opacity:0.5;}
+  .day-btn:disabled .num{background:var(--panel-2); color:var(--text-dim);}
+
+  main{
+    border:1px solid var(--line); border-radius:14px; background:var(--panel);
+    padding:28px 30px; min-height:400px;
+    box-shadow:0 1px 2px rgba(0,0,0,0.2), 0 8px 24px rgba(0,0,0,0.25);
+  }
+
+  .tabs{display:flex; gap:4px; margin-bottom:22px; border-bottom:1px solid var(--line);}
+  .tab{
+    font-family:var(--sans); font-size:16.88px; font-weight:600;
+    background:none; border:none; color:var(--text-dim);
+    padding:10px 16px; cursor:pointer; border-bottom:2px solid transparent;
+  }
+  .tab.active{color:var(--accent); border-bottom-color:var(--accent);}
+
+  h2{font-family:var(--display); font-weight:700; font-size:23.75px; margin:24px 0 10px; color:var(--text); letter-spacing:-0.2px;}
+  h2:first-child{margin-top:0;}
+  h3{font-family:var(--display); font-weight:600; font-size:18.75px; margin:16px 0 6px; color:var(--text);}
+  p{line-height:1.65; color:#3c3223; margin:8px 0; font-size:18.75px;}
+  ul,ol{line-height:1.65; color:#3c3223; padding-left:20px; font-size:18.75px;}
+  li{margin-bottom:4px;}
+  code{
+    font-family:var(--mono); background:var(--panel-2); color:#6b3a1f;
+    padding:2px 6px; border-radius:5px; border:1px solid var(--line); font-size:0.88em;
+    overflow-wrap:anywhere; word-break:break-word;
+  }
+  hr{border:none; border-top:1px dashed var(--line); margin:20px 0;}
+
+  table{width:100%; table-layout:fixed; border-collapse:collapse; margin:12px 0; font-size:16.88px; border-radius:8px; overflow:hidden;}
+  th,td{border:1px solid var(--line); padding:8px 12px; text-align:left; word-break:break-word; overflow-wrap:anywhere;}
+  th{background:var(--panel-2); font-family:var(--mono); font-size:14.38px; color:var(--accent); text-transform:uppercase; letter-spacing:0.5px; font-weight:600;}
+  td{background:var(--panel);}
+
+  .callout{
+    border-left:3px solid var(--accent);
+    background:rgba(138,74,43,0.08);
+    border-radius:0 10px 10px 0;
+    padding:12px 16px;
+    margin:16px 0;
+    font-size:18.12px;
+    color:#5a3a1f;
+  }
+  .callout code{background:var(--panel);}
+
+  .q{border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:14px; background:var(--panel-2);}
+  .q .qtext{font-size:18.12px; margin-bottom:10px; font-weight:600; color:var(--text);}
+  .opt{
+    display:flex; align-items:flex-start; gap:9px;
+    padding:9px 10px; border:1px solid var(--line); border-radius:9px;
+    cursor:pointer; font-size:16.88px; color:#3c3223; background:var(--panel);
+    margin-bottom:6px;
+  }
+  .opt:hover{border-color:var(--accent-dim); background:var(--panel-2);}
+  .opt input{margin-top:3px;}
+  .opt.correct{border-color:var(--ok); background:var(--ok-bg); color:var(--ok);}
+  .opt.wrong{border-color:var(--bad); background:var(--bad-bg); color:var(--bad);}
+  .explain{font-size:15.62px; color:var(--text-dim); margin-top:10px; padding-top:10px; border-top:1px dashed var(--line);}
+
+  .btn{
+    font-family:var(--sans); font-size:17.5px; font-weight:600;
+    background:var(--accent); color:#faf4e6; border:none; border-radius:10px; padding:12px 24px;
+    cursor:pointer; margin-top:8px; box-shadow:0 1px 2px rgba(122,162,247,0.25);
+  }
+  .btn:hover{background:#6b3a1f;}
+  .btn.secondary{background:var(--panel); border:1px solid var(--line); color:var(--text); box-shadow:none;}
+  .btn.secondary:hover{background:var(--panel-2);}
+
+  .score-box{
+    border:1px solid var(--line); border-radius:12px; background:var(--panel-2);
+    padding:18px 20px; margin-bottom:16px;
+  }
+  .score-box > div:first-child{font-family:var(--mono); font-size:13.75px; color:var(--text-dim); letter-spacing:1px; text-transform:uppercase;}
+  .score-box .big{font-family:var(--display); font-weight:800; font-size:37.5px; color:var(--accent);}
+
+  .stamp{
+    margin-top:28px; border:1px solid var(--line); border-radius:10px; background:var(--panel-2);
+    display:grid; grid-template-columns: repeat(4, 1fr);
+    font-family:var(--mono); font-size:13.12px; color:var(--text-dim);
+    overflow:hidden;
+  }
+  .stamp div{padding:10px 12px; border-right:1px solid var(--line);}
+  .stamp div:last-child{border-right:none;}
+  .stamp b{display:block; color:var(--accent); font-size:11.88px; letter-spacing:1px; text-transform:uppercase; margin-bottom:4px; font-weight:600;}
+
+  .locked-note{color:var(--text-dim); font-size:17.5px; padding:40px 0; text-align:center;}
+
+  .flow-block{margin:18px 0 26px;}
+  .flow-title{font-family:var(--display); font-weight:600; font-size:16.88px; color:var(--text); margin-bottom:10px;}
+  .flow{
+    display:flex; flex-wrap:wrap; align-items:center; row-gap:10px;
+  }
+  .flow-node{
+    flex:0 0 auto; background:var(--panel-2); border:1.5px solid var(--line); border-radius:10px;
+    padding:10px 14px; text-align:center; white-space:normal; max-width:160px;
+    box-shadow:0 1px 2px rgba(0,0,0,0.15);
+  }
+  .flow-node .t{font-size:15.62px; font-weight:600; color:var(--text);}
+  .flow-node .s{font-family:var(--mono); font-size:13.12px; color:var(--accent); margin-top:2px;}
+  .flow-connector{
+    flex:0 0 32px; height:3px; position:relative; margin:0 2px; border-radius:2px;
+    background: linear-gradient(90deg, var(--line) 0%, var(--line) 42%, #c9932f 50%, var(--line) 58%, var(--line) 100%);
+    background-size: 260% 100%;
+    background-position: 100% 0;
+    animation: flowSweep 2.6s linear infinite;
+  }
+  .flow-connector::after{
+    content:""; position:absolute; right:-1px; top:50%; transform:translateY(-50%);
+    width:0; height:0;
+    border-left:7px solid var(--accent-dim);
+    border-top:5px solid transparent; border-bottom:5px solid transparent;
+  }
+  .flow-dot{ display:none; }
+  @keyframes flowSweep{
+    from{ background-position:160% 0; }
+    to{ background-position:-60% 0; }
+  }
+  .flow-connector:nth-child(2){animation-delay:0.1s;}
+  .flow-connector:nth-child(4){animation-delay:0.45s;}
+  .flow-connector:nth-child(6){animation-delay:0.8s;}
+  .flow-connector:nth-child(8){animation-delay:1.15s;}
+  .flow-connector:nth-child(10){animation-delay:1.5s;}
+  .flow-connector:nth-child(12){animation-delay:1.85s;}
+  .flow-hint{display:none !important;}
+
+  .keybox{
+    border:1px solid var(--line); border-radius:12px; background:var(--panel-2);
+    padding:16px 18px; margin:20px 0;
+  }
+  .keybox .kt{
+    font-family:var(--display); font-weight:700; font-size:17.5px; color:var(--text); margin-bottom:12px;
+  }
+  .keybox .kgroup{margin-bottom:10px;}
+  .keybox .kgroup:last-child{margin-bottom:0;}
+  .keybox .klabel{
+    font-family:var(--mono); font-size:13.12px; color:var(--text-dim);
+    letter-spacing:1px; margin-bottom:7px; font-weight:600;
+  }
+  .pill{
+    display:inline-block; background:var(--panel); border:1px solid var(--line); border-radius:999px;
+    padding:5px 12px; margin:0 6px 6px 0; font-family:var(--mono); font-size:15px;
+    color:#6b3a1f; font-weight:600;
+  }
+
+  .fixbox{
+    border:1px solid var(--line); border-left:4px solid #fb923c; border-radius:0 12px 12px 0;
+    background:rgba(251,146,60,0.08); padding:16px 18px; margin:20px 0;
+  }
+  .fixbox .ft{font-family:var(--display); font-weight:700; font-size:17.5px; color:#9a3412; margin-bottom:12px;}
+  .fix-item{margin-bottom:12px; padding-bottom:12px; border-bottom:1px dashed rgba(251,146,60,0.3);}
+  .fix-item:last-child{margin-bottom:0; padding-bottom:0; border-bottom:none;}
+  .fix-item .fs{font-weight:600; font-size:16.88px; color:var(--text); margin-bottom:4px;}
+  .fix-item .fs::before{content:"⚠ "; }
+  .fix-item .fc{font-size:16.25px; color:var(--text-dim); line-height:1.55;}
+  .fix-item .fc b{color:var(--text);}
+
+  .pindir{
+    display:inline-flex; align-items:center; gap:4px;
+    font-family:var(--mono); font-size:11.25px; font-weight:600;
+    padding:3px 9px; border-radius:999px; white-space:nowrap;
+    position:relative; overflow:hidden;
+  }
+  .pindir::before{ content:""; display:inline-block; width:7px; height:7px; border-radius:50%; }
+  .pindir-in{ background:rgba(29,78,216,0.12); color:#1d4ed8; }
+  .pindir-in::before{ background:#7aa2f7; animation: pinPulseIn 1.6s ease-in-out infinite; }
+  .pindir-out{ background:rgba(4,120,87,0.12); color:#047857; }
+  .pindir-out::before{ background:#4ade80; animation: pinPulseOut 1.6s ease-in-out infinite; }
+  .pindir-bi{ background:rgba(124,58,237,0.12); color:#7c3aed; }
+  .pindir-bi::before{ background:#a855f7; animation: pinPulseBi 1.6s ease-in-out infinite; }
+  .pindir-pwr{ background:rgba(194,65,12,0.12); color:#c2410c; }
+  .pindir-pwr::before{ background:#fb923c; animation: pinPulsePwr 1.4s ease-in-out infinite; }
+  @keyframes pinPulseIn{ 0%,100%{transform:translateX(-3px); opacity:0.5;} 50%{transform:translateX(2px); opacity:1;} }
+  @keyframes pinPulseOut{ 0%,100%{transform:translateX(3px); opacity:0.5;} 50%{transform:translateX(-2px); opacity:1;} }
+  @keyframes pinPulseBi{ 0%,100%{transform:translateX(-3px); opacity:0.6;} 50%{transform:translateX(3px); opacity:1;} }
+  @keyframes pinPulsePwr{ 0%,100%{transform:scale(0.85); opacity:0.5;} 50%{transform:scale(1.25); opacity:1;} }
+  .pin-legend{font-size:12.5px; color:var(--text-dim); margin:6px 0 14px; line-height:1.7;}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <header>
+    <div class="eyebrow">Курс · Ремонт на компонентном уровне</div>
+    <h1>Разбор схемы iPhone 7 (D10)</h1>
+    <p>Основная плата + радиомодуль, 16 тем (начинаем с базовых понятий). Проходной балл теста — 85%, следующая тема открывается автоматически.</p>
+    <p id="freeRoamNote" style="display:none; color:#9a3412; font-weight:600; margin-top:8px; font-size:16.9px;">⚠ Режим предпросмотра: все темы временно открыты без сдачи тестов.</p>
+  </header>
+
+  <div class="layout">
+    <details class="days" id="daysDetails" open>
+      <summary class="days-summary">Темы курса</summary>
+      <div id="daysNav"></div>
+    </details>
+    <main id="mainArea"></main>
+  </div>
+
+</div>
+
+<script>
+// ===================== CONFIG =====================
+const PASS_THRESHOLD = 0.85;
+const STORAGE_KEY = "iphone7_course_progress_v2";
+const FREE_ROAM = false; // true = все темы открыты без сдачи тестов (режим предпросмотра). Поставь false, чтобы вернуть обязательное прохождение.
+
+// ===================== DATA =====================
+const COURSE = [
+{
+  id: 1,
+  title: "Основы: как вообще устроена электроника",
+  lecture: `
+    <p>Прежде чем разбирать конкретные микросхемы телефона, нужно понять несколько самых базовых вещей — без них дальше всё будет звучать как набор непонятных слов. Читай эту тему медленно, тут почти нет фактов про сам iPhone — только объяснение того, как вообще работает электроника.</p>
+
+    <h2>1. Напряжение и ток — простая аналогия с водой</h2>
+    <p>Представь водопровод. <b>Напряжение</b> (measured in вольтах, В) — это как давление воды в трубе: чем оно выше, тем сильнее "толкает" воду. <b>Ток</b> (в амперах, А) — это сколько воды реально течёт по трубе за секунду. А <b>сопротивление</b> — это насколько труба узкая: чем она уже, тем сложнее воде через неё протолкнуться.</p>
+    <p>Электричество работает почти так же: батарея создаёт "давление" (напряжение), а по проводам и деталям течёт электрический "поток" (ток). Резистор — это как узкое место в трубе, он специально ограничивает поток.</p>
+
+    <h2>2. Земля (GND) — это "обратный провод"</h2>
+    <p>У любой батарейки два вывода: плюс и минус. Ток течёт от плюса через всю схему и обязательно возвращается обратно на минус — иначе цепь просто не замкнётся, и ничего работать не будет. Этот общий "обратный провод", к которому в итоге приходит весь ток, в электронике называют <b>землёй</b> (по-английски GND, Ground). На схеме земля обычно обозначена своим особым значком, а на плате это, как правило, самый большой сплошной слой меди — через него возвращается ток почти от всех деталей платы.</p>
+    <p>Когда ты видишь на схеме напряжение вроде "3.3В" — это всегда означает "3.3 вольта относительно земли", то есть разница между этой линией и землёй.</p>
+
+    <h2>3. Короткое замыкание (КЗ) — почему это плохо</h2>
+    <p>Короткое замыкание — это когда линия питания (плюс) каким-то образом напрямую соединяется с землёй (минусом), в обход всех деталей, которые должны были эту энергию использовать. Представь, что в водопроводе кто-то пробил трубу насквозь прямо рядом с насосом — вся вода хлынет через дыру, а не туда, куда должна была идти.</p>
+    <p>В электронике КЗ приводит к тому, что через эту точку начинает течь очень большой ток — деталь или дорожка платы начинает сильно греться, иногда до дыма или выгорания. Именно поэтому при диагностике "мёртвого" телефона так важно проверять линии питания на КЗ мультиметром в режиме прозвонки (о нём — ниже), ещё до подачи питания на плату.</p>
+
+    <h2>4. Что делают самые частые детали (без формул, на пальцах)</h2>
+    <ul>
+      <li><b>Резистор</b> — ограничивает ток, как узкое горлышко в трубе. Используется, чтобы что-то не "сгорело" от слишком большого тока, или чтобы задать нужный уровень сигнала.</li>
+      <li><b>Конденсатор</b> — маленький "накопитель" энергии, как небольшой резервуар с водой. Он сглаживает скачки напряжения (набирает воду, когда её много, и отдаёт, когда её не хватает) и фильтрует помехи.</li>
+      <li><b>Катушка индуктивности (дроссель)</b> — наоборот, не любит резких изменений тока и сглаживает именно скачки тока, а не напряжения. Часто используется парой с конденсатором в цепях питания, чтобы получить ровное, чистое напряжение.</li>
+      <li><b>Диод</b> — пропускает ток только в одну сторону, как клапан в водопроводе, который не даёт воде течь назад.</li>
+      <li><b>Транзистор</b> — электронный "выключатель" или "кран", которым можно управлять слабым сигналом (например, сигналом от процессора), а он при этом включает/выключает гораздо более мощную цепь.</li>
+    </ul>
+
+    <h2>5. Что такое чип (микросхема) — маленькая "фабрика"</h2>
+    <p>Микросхема (на схеме обозначается буквой <code>U</code>) — это, по сути, готовый "чёрный ящик": у неё есть ножки-входы, куда что-то подаётся (питание, сигналы, команды), и ножки-выходы, откуда что-то выходит (обработанный сигнал, управляющая команда для другой детали). Внутри неё происходит сложная работа, но нам как ремонтникам обычно достаточно знать: что должно приходить на конкретную ножку и что должно с неё выходить — это и есть основа диагностики.</p>
+
+    <h2>6. Одно имя линии = одна и та же точка, даже на разных страницах схемы</h2>
+    <p>Это, пожалуй, самое важное правило чтения такой большой схемы. Документ состоит из десятков отдельных страниц-листов. Одна и та же линия (например, <code>PP_VDD_MAIN</code>) может "появляться" на десяти разных страницах — но физически на плате это всё равно одна и та же дорожка меди. Разработчики просто не рисуют один гигантский провод через весь документ — вместо этого они подписывают линию одинаковым именем везде, где она встречается, и это и есть способ показать, что все эти точки соединены между собой.</p>
+    <div class="callout">Практический вывод: если тебе нужно найти, куда идёт какая-то линия, — не ищи одну сплошную нарисованную линию через весь документ. Ищи везде на схеме одинаковое имя (текстовую подпись) — это и есть все точки её подключения.</div>
+
+    <h2>7. Схема — это не карта платы</h2>
+    <p>Важно понимать: то, как детали расположены на схеме (слева, справа, сверху), почти никак не связано с тем, где они реально физически стоят на плате. Схема показывает только логику связей — что к чему подключено электрически, а не то, как это выглядит и расположено в реальности. Чтобы понять, где физически искать деталь на плате, используется отдельная пометка в спецификации — <code>ROOM=XXX</code>, о которой поговорим в следующей теме.</p>
+
+    <h2>8. Мультиметр: два главных режима для диагностики</h2>
+    <ul>
+      <li><b>Прозвонка (режим "пищалки", значок диода/звука)</b> — проверяет, есть ли прямое соединение (или очень маленькое сопротивление) между двумя точками. Обычно используется на выключенном телефоне: приложил щупы к линии питания и к земле — если мультиметр запищал или показывает почти 0 Ом, там короткое замыкание, и надо искать, какая деталь его "устроила".</li>
+      <li><b>Измерение напряжения (режим "В", вольты)</b> — используется на включённом телефоне, чтобы проверить, действительно ли на нужной линии есть то напряжение, которое должно быть по схеме (например, ожидаешь 1.8В — а на деле 0В, значит где-то по пути проблема).</li>
+    </ul>
+
+    <div class="fixbox"><div class="ft">Примеры из практики</div><div class="fix-item"><div class="fs">Телефон в воде, после просушки не включается совсем, при подключении к лабораторному блоку питания сразу большой ток, БП уходит в защиту.</div><div class="fc"><b>Что проверить:</b> это явный признак короткого замыкания где-то на плате питания. Начни прозвонку главной линии питания мультиметром на выключенной плате — ищи участок с почти нулевым сопротивлением до земли.</div></div><div class="fix-item"><div class="fs">После собственной пайки чипа появился нагрев в одном месте платы, хотя раньше телефон работал нормально.</div><div class="fc"><b>Что проверить:</b> скорее всего, короткое замыкание занесено во время пайки — соседние контакты BGA могли слиться припоем. Проверь именно эту зону тепловизором или очень аккуратно на ощупь при кратковременном включении.</div></div></div>
+    <div class="keybox"><div class="kt">Запомни эти названия</div><div class="kgroup"><div class="klabel">МИКРОСХЕМЫ</div><span class="pill">U — микросхема</span></div><div class="kgroup"><div class="klabel">ЛИНИИ / СИГНАЛЫ</div><span class="pill">GND</span><span class="pill">VDD / VCC</span><span class="pill">КЗ (короткое замыкание)</span></div></div>
+`,
+  questions: [
+    { q:"Напряжение в аналогии с водопроводом — это:", opts:["Скорость потока воды","Давление воды в трубе","Ширина трубы","Цвет воды"], correct:1, why:"Напряжение = давление, ток = поток." },
+    { q:"Земля (GND) на схеме — это:", opts:["Просто ещё одна линия питания","Общий 'обратный провод', к которому возвращается ток","Название процессора","Тип конденсатора"], correct:1, why:"GND — общий обратный путь тока, точка отсчёта 0В." },
+    { q:"Короткое замыкание (КЗ) — это когда:", opts:["Батарея разряжена","Линия питания напрямую соединяется с землёй в обход деталей","Экран не включается","Микрофон не работает"], correct:1, why:"КЗ = прямое соединение плюса и минуса, минуя детали." },
+    { q:"Конденсатор в цепи чаще всего используется, чтобы:", opts:["Ограничивать ток, как резистор","Сглаживать скачки напряжения / фильтровать помехи","Пропускать ток только в одну сторону","Полностью останавливать ток"], correct:1, why:"Конденсатор — маленький накопитель энергии, сглаживает напряжение." },
+    { q:"Если линия PP_VDD_MAIN встречается на 10 разных страницах схемы — это значит:", opts:["На плате физически 10 разных проводов с таким именем","Это одна и та же физическая дорожка, просто подписанная одинаково на разных листах","Ошибка в документации","Каждое повторение — это отдельная ревизия платы"], correct:1, why:"Одинаковое имя линии = одна и та же электрическая точка, даже на разных страницах." },
+    { q:"Расположение деталей на схеме (слева/справа/сверху) в основном отражает:", opts:["Их реальное физическое расположение на плате","Только логику связей — что к чему подключено, а не физическое расположение","Порядок пайки на заводе","Стоимость деталей"], correct:1, why:"Схема — не карта платы, а только логика связей." },
+    { q:"Режим прозвонки на мультиметре используют, чтобы:", opts:["Измерить точное напряжение на включённой плате","Проверить, нет ли прямого соединения (короткого замыкания) между двумя точками","Зарядить батарею","Определить модель чипа"], correct:1, why:"Прозвонка — поиск короткого замыкания на выключенной плате." }
+  ]
+},
+
+
+{
+  id: 2,
+  title: "Обозначения и питание",
+  lecture: `
+    <p>Прежде чем читать реальную схему, нужно выучить три вещи: как называются детали, как называются линии (провода/дорожки) и что означают пометки рядом с деталью. Это как алфавит — без него дальше читать бессмысленно.</p>
+
+    <h2>1. Как называются детали (RefDes)</h2>
+    <p>Рядом с каждой деталью на схеме стоит короткая подпись — буква и номер, например <code>C1748</code> или <code>U0700</code>. Первая буква говорит, что это за деталь:</p>
+    <table>
+      <tr><th>Буква</th><th>Что это</th></tr>
+      <tr><td>C</td><td>Конденсатор</td></tr>
+      <tr><td>R</td><td>Резистор</td></tr>
+      <tr><td>L</td><td>Катушка индуктивности (дроссель)</td></tr>
+      <tr><td>FL</td><td>Ферритовая бусина — маленький фильтр от помех</td></tr>
+      <tr><td>D, DZ</td><td>Диод / стабилитрон</td></tr>
+      <tr><td>Q</td><td>Транзистор</td></tr>
+      <tr><td>U</td><td>Микросхема (чип)</td></tr>
+      <tr><td>J</td><td>Разъём</td></tr>
+      <tr><td>Y</td><td>Кварц (задаёт точную частоту для чипа)</td></tr>
+      <tr><td>TP</td><td>Тестовая точка — просто площадка для щупа мультиметра, это не деталь</td></tr>
+      <tr><td>XW</td><td>Перемычка на 0 Ом — по сути просто проволочка, но нарисована как деталь</td></tr>
+    </table>
+
+    <h2>2. Как называются линии (Net names)</h2>
+    <p>Каждая линия на схеме подписана — и в этой подписи почти всегда зашит смысл, откуда и куда она идёт. Разберём все основные типы подробно, по очереди.</p>
+
+    <h3>PP_ — линии питания, и в названии часто зашито само напряжение</h3>
+    <p>Если имя начинается с <code>PP_</code> — это линия питания (сама аббревиатура условно означает "точку питания"). Например <code>PP_VDD_MAIN</code> — это главная линия питания от батареи на всю плату.</p>
+    <p>Но есть и более полезный вариант: очень часто прямо в названии зашито конкретное ожидаемое напряжение. Например <code>PP1V8_SDRAM</code> — это буквально означает "точка питания, 1.8 Вольта, для оперативной памяти (SDRAM)". Или <code>PP3V0_NAND</code> — "3.0 Вольта, для хранилища". Это огромная подсказка при диагностике: не нужно лезть в документацию, чтобы узнать, какое напряжение должно быть на линии — оно прямо написано в её имени.</p>
+    <div class="callout">Практика: если видишь на схеме линию <code>PP1V2_SOC</code>, сразу понимай — там мультиметр должен показать примерно 1.2 Вольта. Если показывает 0В или заметно меньше — значит именно на этом участке проблема.</div>
+
+    <h3>Направление и состояние сигнала: _TO_, _L, _H, BI_</h3>
+    <ul>
+      <li><code>_TO_</code> в середине имени читай как стрелку. <code>AP_TO_BB_RESET_L</code> значит: сигнал идёт ОТ AP (основной процессор) К BB (модем). Первая часть имени (до <code>_TO_</code>) — это откуда, вторая часть (после) — куда.</li>
+      <li><code>_L</code> на конце имени сигнала — значит, что сигнал "активен" (то есть реально что-то делает), когда напряжение на нём низкое (около 0В). В обычном, "спокойном" состоянии на такой линии, наоборот, высокое напряжение. Например, линия сброса <code>RESET_L</code> держит чип включённым, пока на ней высокий уровень, а чтобы устройство сбросить — линию нужно на мгновение опустить в 0В.</li>
+      <li><code>_H</code> на конце (встречается реже) — обратный случай: сигнал активен, когда напряжение высокое.</li>
+      <li><code>BI_</code> в середине имени (например <code>SWD_AP_BI_HOMER_SWDIO</code>) означает "двунаправленный" (bidirectional) — то есть по этой линии данные могут идти в обе стороны в разное время, а не только строго от одного чипа к другому, как в случае с <code>_TO_</code>.</li>
+    </ul>
+
+    <h3>_CONN — "та же линия, но уже после разъёма"</h3>
+    <p>Часто одна и та же логическая линия встречается на схеме дважды под очень похожими именами — просто одно с окончанием <code>_CONN</code>, а другое без него. Например <code>AP_TO_LCM_RESET_L</code> и <code>AP_TO_LCM_RESET_CONN_L</code>. Это не две разные линии, а одна и та же, просто показанная по разные стороны разъёма или гибкого шлейфа: первая — на основной плате до разъёма, вторая — уже после разъёма, на шлейфе экрана. Это полезно знать при поиске обрыва: если сигнал есть до разъёма (без CONN), но пропадает после него (с CONN) — проблема именно в самом разъёме или шлейфе, а не в микросхеме дальше по цепи.</p>
+
+    <h3>Про 90_ и 50_ — подробнее, это не случайные цифры</h3>
+    <p>Это самая непонятная часть для новичка, поэтому разберём отдельно и медленно.</p>
+    <p>На низкой скорости (например, обычная кнопка или температурный датчик) неважно, какое именно "сопротивление" у самой дорожки на плате — сигнал долетит нормально в любом случае. Но когда сигнал очень быстрый (миллиарды переключений в секунду — как в USB, экране или радиосвязи), дорожка на плате начинает вести себя не как простой провод, а как настоящая "труба" для сигнала, у которой есть своё собственное сопротивление (называется "волновое сопротивление", измеряется в омах, как у обычного резистора). Если это сопротивление не подогнано под нужное значение — часть сигнала отражается обратно, как эхо в длинном коридоре, и сигнал искажается или вообще перестаёт нормально приниматься.</p>
+    <p>Именно поэтому инженеры специально проектируют такие быстрые дорожки под конкретное сопротивление — и записывают это значение прямо в название линии:</p>
+    <ul>
+      <li><code>90_...</code> — это парная линия (два провода идут рядом, вплотную друг к другу, одинаковой длины) с общим волновым сопротивлением 90 Ом. Такие пары используются для USB и для экрана/камеры (MIPI). У пары всегда два провода: с окончанием <code>_P</code> (условно "плюс") и <code>_N</code> (условно "минус"). Хитрость в том, что по этим двум проводам передаётся один и тот же сигнал, но "перевёрнутый" — когда на одном высокое напряжение, на другом низкое, и наоборот. Принимающая микросхема смотрит не на каждый провод по отдельности, а на разницу между ними. Если рядом появляется помеха — она "цепляет" оба провода одинаково (они же идут вплотную рядом), и при вычислении разницы эта помеха просто сокращается и пропадает. Именно поэтому такие пары почти всегда рисуют и разводят на плате строго вдвоём, рядом, одинаковой длины — если их случайно разделить, вся эта защита от помех перестанет работать.</li>
+      <li><code>50_...</code> — это одиночная (не парная) линия с волновым сопротивлением 50 Ом. Это международный стандарт почти для всей радиотехники в мире — все антенны, ВЧ-кабели и радиочастотные разъёмы делаются именно под 50 Ом. Такие линии используются в радиотракте: между модемом, усилителями мощности и антеннами.</li>
+    </ul>
+    <div class="callout">Простыми словами: цифра в начале имени линии (90 или 50) — это не порядковый номер и не версия, а буквально значение электрического сопротивления именно этой дорожки платы, в омах. Инженеры так специально подписали, чтобы при пайке или трассировке платы не перепутать, под какое сопротивление её нужно делать.</div>
+
+    <h3>_RF — не про сопротивление, а про "какой плате принадлежит"</h3>
+    <p>В радиомодуле (это отдельный документ, дальше мы будем его разбирать отдельно в поздних темах) очень многие названия линий и деталей заканчиваются на <code>_RF</code>, например <code>C6900_RF</code>. Здесь буква не про электрические свойства, а просто про "принадлежность" — так разработчики отличают детали и линии именно радиоплаты от похожих имён на основной плате, чтобы они случайно не перепутались между двумя разными документами.</p>
+
+    <h3>Шины связи: I2C, SPI, UART — что это вообще такое</h3>
+    <p>В названиях линий постоянно встречаются приставки <code>I2C</code>, <code>SPI</code>, <code>UART</code>. Это не конкретные линии, а названия целых "протоколов общения" между чипами — то есть договорённостей о том, как именно они обмениваются данными по проводам. Разберём каждый, потому что дальше они будут попадаться в каждой теме.</p>
+    <ul>
+      <li><b>UART</b> — самый простой протокол, всего два провода: один только на приём (<code>RX</code>), другой только на передачу (<code>TX</code>). Каждый чип говорит в свой провод и слушает свой — как два человека, говорящих по двум отдельным телефонным линиям одновременно. У часов (тактового сигнала) здесь нет отдельного провода — оба чипа должны заранее договориться о скорости передачи.</li>
+      <li><b>SPI</b> — обычно четыре провода: линия тактирования <code>SCLK</code> (общий "метроном", по которому оба чипа синхронизируются), линия данных от главного чипа к подчинённому <code>MOSI</code>, линия данных от подчинённого обратно <code>MISO</code>, и отдельная линия выбора устройства <code>CS_L</code> (Chip Select) — она нужна, чтобы отметить, какому именно подчинённому чипу сейчас адресован разговор, если их несколько на одной шине. Именно поэтому в схеме так много линий с окончанием <code>_CS_L</code> — у каждого устройства на общей шине SPI обязательно своя собственная линия выбора.</li>
+      <li><b>I2C</b> — всего два провода на всех участников: линия данных <code>SDA</code> и линия тактирования <code>SCL</code>. Особенность в том, что к этим двум проводам можно подключить сразу много чипов одновременно (в отличие от SPI, где нужна отдельная линия выбора на каждого) — вместо этого у каждого чипа есть свой цифровой "адрес", и когда по шине идёт команда, все чипы её слышат, но реагирует только тот, чей адрес совпал.</li>
+    </ul>
+    <p>В схеме часто видно несколько разных шин I2C сразу: <code>I2C0</code>, <code>I2C1</code>, <code>I2C2</code>... до <code>I2C5</code>. Это не ошибка — так сделано специально, чтобы разные группы чипов "не мешали" друг другу и работали независимо: например одна шина I2C только для датчиков, другая — только для дисплея, третья — только для аудио.</p>
+
+    <h3>NC — ножка микросхемы, которая специально не используется</h3>
+    <p>На некоторых выводах больших микросхем в схеме стоит подпись <code>NC</code> (No Connect). Это значит: физически у чипа эта ножка есть, но в этой конкретной модели телефона она намеренно никуда не подключена — разработчики просто не используют эту возможность чипа здесь. Это нормально и не является признаком неисправности или ошибки в схеме — на такие ножки не нужно обращать внимание при диагностике.</p>
+
+    <h3>Значки IN / OUT / BI / PP рядом с ножками — куда идёт сигнал</h3>
+    <p>Рядом с названием каждой ножки крупной микросхемы в документе стоит маленькая пометка, показывающая направление:</p>
+    <ul>
+      <li><code>IN</code> — сигнал только заходит в чип (чип его получает).</li>
+      <li><code>OUT</code> — сигнал только выходит из чипа (чип его выдаёт).</li>
+      <li><code>BI</code> — двунаправленно, то есть в разное время сигнал может идти в обе стороны.</li>
+      <li><code>PP</code> — это не сигнал, а вывод питания (сюда либо подаётся напряжение на чип, либо это его собственный выход питания для других деталей).</li>
+    </ul>
+    <p>Это полезно на практике: если ты ждёшь какой-то отклик от чипа на конкретной ножке, а она подписана как <code>IN</code> — значит смысла телефон "слушать" эту ножку осциллографом в поисках ответа нет, туда сигнал только приходит, а не выходит.</p>
+
+    <h3>"SYM 1 OF 8" — когда у чипа слишком много ножек для одной страницы</h3>
+    <p>У самых больших микросхем (главный процессор, PMU, модем) бывает по несколько сотен ножек — нарисовать их все на одной странице просто физически невозможно, читать такую схему было бы невозможно. Поэтому один и тот же чип рисуют частями на нескольких страницах подряд, и на каждой части в углу подписано что-то вроде <code>SYM 1 OF 8</code>, <code>SYM 2 OF 8</code> и так далее — это значит "часть 1 из 8" одного и того же чипа. Важно понимать: это всё равно одна физическая микросхема, просто её пришлось "нарезать" на несколько кусков схемы для удобства чтения — не нужно искать вторую такую же деталь на плате.</p>
+
+    <h2>3. Пометки рядом с деталью в спецификации (BOM)</h2>
+    <table>
+      <tr><th>Пометка</th><th>Что значит простыми словами</th></tr>
+      <tr><td>CRITICAL</td><td>Деталь важная, менять только на точно такую же</td></tr>
+      <tr><td>NOSTUFF / OMIT</td><td>Место под деталь на плате есть, но саму деталь туда не поставили</td></tr>
+      <tr><td>ALTERNATE</td><td>Разрешённый заменитель этой детали</td></tr>
+      <tr><td>ROOM=XXX</td><td>Подсказка, в какой части платы физически искать эту деталь</td></tr>
+    </table>
+    <div class="callout">Важно: если на схеме деталь нарисована, а на самой плате её нет — не спеши думать, что она отвалилась. Сначала проверь в спецификации, не стоит ли рядом с ней NOSTUFF или OMIT — тогда её там и не должно быть.</div>
+
+    <h2>4. Как питание идёт от батареи по плате</h2>
+    <p>Смотри на схему ниже — она показывает путь простыми блоками. Плюс от батареи идёт в разъём, оттуда — в микросхему зарядки Tigris, которая решает, включать телефон от батареи или от USB. Дальше идёт главная линия питания на всю плату, а из неё микросхема PMU уже "нарезает" линии помельче — 1.8 вольта, 1.2 вольта и так далее — каждая под свою группу деталей.</p>
+
+    <div class="flow-block"><div class="flow-title">Путь питания от батареи до рельсов</div><div class="flow"><div class="flow-node"><div class="t">Аккумулятор</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">J2201</div><div class="s">разъём</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">PP_BATT_VCC</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.30s;"></div></div><div class="flow-node"><div class="t">Tigris</div><div class="s">U2101</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.45s;"></div></div><div class="flow-node"><div class="t">PP_VDD_MAIN</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.60s;"></div></div><div class="flow-node"><div class="t">PMU</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.75s;"></div></div><div class="flow-node"><div class="t">Рельсы 1.8В/1.2В/0.9В</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+
+    <div class="callout">Если телефон вообще никак не реагирует на подключение батареи — первым делом проверяй линию <code>PP_VDD_MAIN</code> мультиметром на короткое замыкание с землёй. Это самая нагруженная линия на всей плате, и чаще всего именно она виновата в "мёртвом" телефоне.</div>
+
+    <div class="fixbox"><div class="ft">Примеры из практики</div><div class="fix-item"><div class="fs">Телефон не подаёт вообще никаких признаков жизни — ни вибрации, ни изображения, ни нагрева при подключении к зарядке.</div><div class="fc"><b>Что проверить:</b> прозвони линию <code>PP_VDD_MAIN</code> на короткое замыкание. Если КЗ есть — отключай подозрительные конденсаторы рядом с этой линией группами (метод исключения), пока КЗ не пропадёт.</div></div><div class="fix-item"><div class="fs">Телефон работает, только пока подключён кабель, и сразу гаснет при отключении от USB.</div><div class="fc"><b>Что проверить:</b> похоже, батарея не подключена логически или разряжена в ноль. Проверь линию <code>PP_BATT_VCC</code> и сам разъём батареи <code>J2201</code> на окисление или подгоревший контакт.</div></div></div>
+    <div class="keybox"><div class="kt">Запомни эти названия</div><div class="kgroup"><div class="klabel">МИКРОСХЕМЫ</div><span class="pill">Tigris (U2101)</span><span class="pill">PMU</span></div><div class="kgroup"><div class="klabel">ЛИНИИ / СИГНАЛЫ</div><span class="pill">PP_BATT_VCC</span><span class="pill">PP_VDD_MAIN</span><span class="pill">I2C</span><span class="pill">SPI</span><span class="pill">UART</span><span class="pill">NC</span></div></div>
+`,
+  questions: [
+    { q:"Пометка NOSTUFF в BOM означает:", opts:["Критичный компонент","Деталь физически не запаяна, хотя место есть","Аналог детали","Тестовая точка"], correct:1, why:"NOSTUFF = место есть, деталь не установлена." },
+    { q:"Какая микросхема решает, откуда брать питание системы (батарея/USB) и заряжает батарею?", opts:["Tristar","Tigris (U2101)","PMU","Tucana"], correct:1, why:"Это Tigris — charger IC." },
+    { q:"RefDes 'L' обозначает:", opts:["Диод","Катушку индуктивности","Резистор","Конденсатор"], correct:1, why:"L — inductor." },
+    { q:"Суффикс _L в конце имени сигнала означает:", opts:["Логическую единицу","Активен по низкому уровню","LED","Ничего не значит"], correct:1, why:"Active-low сигнал." },
+    { q:"ROOM=PMU в BOM говорит о том, что:", opts:["Название платы","Зона платы, где стоит деталь","Название чипа","Ревизия платы"], correct:1, why:"Подсказка физического расположения." },
+    { q:"Телефон вообще не включается. Что проверяешь первым делом?", opts:["PP_VDD_MAIN","PP1V8_SDRAM","PP_VDD_BOOST","VBUS"], correct:0, why:"Главная шина, самая частая причина 'кирпича' при КЗ." },
+    { q:"Линия PP1V8_SDRAM — какое напряжение должно быть на ней по мультиметру?", opts:["Примерно 1.8В","Примерно 3.3В","Ровно 0В всегда","5В"], correct:0, why:"Число в имени линии — это и есть ожидаемое напряжение." },
+    { q:"Чем I2C принципиально отличается от SPI?", opts:["I2C работает без проводов","К одной шине I2C можно подключить сразу несколько чипов по общим 2 проводам (у каждого свой адрес), а SPI требует отдельную линию выбора (CS) на каждый чип","SPI работает быстрее в любом случае","Разницы нет"], correct:1, why:"I2C — общая шина с адресацией, SPI — отдельный CS на каждое устройство." },
+    { q:"Пометка NC рядом с ножкой микросхемы означает:", opts:["Неисправность чипа","Эта ножка физически есть, но в этой схеме намеренно никуда не подключена","Ножка питания","Ошибку в документации"], correct:1, why:"No Connect — специально неиспользуемый вывод." },
+    { q:"Если рядом с ножкой стоит пометка OUT, это значит:", opts:["Сигнал только заходит в чип","Сигнал только выходит из чипа","Это вывод питания","Ножка не используется"], correct:1, why:"OUT = выход сигнала из микросхемы." },
+    { q:"Подпись 'SYM 2 OF 8' рядом с частью схемы чипа означает:", opts:["На плате есть 8 одинаковых таких чипов","Это вторая часть из восьми страниц, на которые разбит один и тот же большой чип", "Чип сломан", "Версия прошивки 2.8"], correct:1, why:"Большие чипы с сотнями ножек рисуют по частям на нескольких страницах." }
+  ]
+},
+
+{
+  id: 3,
+  title: "Tristar, Tigris, буст",
+  lecture: `
+    <p>В прошлой теме мы увидели, что за питание отвечают Tigris и PMU. Теперь разберём подробнее: кто отвечает за USB-зарядку, кто определяет, что воткнули в разъём, и откуда берётся повышенное напряжение для дисплея.</p>
+
+    <h2>Tigris (U2101) — чип зарядки</h2>
+    <p>Это микросхема <code>SN2400AB0</code>. Она смотрит на линию <code>VBUS</code> (это плюс от USB) и на линию <code>BAT</code> (это плюс от батареи), и решает, откуда сейчас брать питание. Рядом с ней стоит транзистор <code>Q2101</code> — он играет роль диода (пропускает ток в одну сторону), но обычный диод "съедал" бы больше энергии, а этот транзистор — почти нет.</p>
+
+    <h3>Ключевые ножки Tigris (U2101)</h3><div class="pin-legend"><span class="pindir pindir-in">IN</span> сигнал заходит в чип &nbsp; <span class="pindir pindir-out">OUT</span> сигнал выходит из чипа &nbsp; <span class="pindir pindir-bi">BI</span> в обе стороны &nbsp; <span class="pindir pindir-pwr">PWR</span> питание</div><table><tr><th>Ножка</th><th>Направление</th><th>Что делает</th></tr><tr><td><code>VBUS</code></td><td><span class="pindir pindir-pwr">PWR</span></td><td>сюда заходит плюс от USB-разъёма</td></tr><tr><td><code>BAT</code></td><td><span class="pindir pindir-pwr">PWR</span></td><td>сюда заходит плюс от аккумулятора</td></tr><tr><td><code>BAT_SNS</code></td><td><span class="pindir pindir-in">IN</span></td><td>отдельная линия только для измерения напряжения батареи (без нагрузки, для точности)</td></tr><tr><td><code>PMID</code></td><td><span class="pindir pindir-pwr">PWR</span></td><td>внутренняя точка между входной цепью и остальной схемой чипа</td></tr><tr><td><code>BUCK_SW</code></td><td><span class="pindir pindir-out">OUT</span></td><td>переключающий узел встроенного преобразователя, которым заряжается батарея</td></tr><tr><td><code>ACT_DIODE</code></td><td><span class="pindir pindir-out">OUT</span></td><td>управляет транзистором-"активным диодом" (Q2101)</td></tr><tr><td><code>BOOT</code></td><td><span class="pindir pindir-in">IN</span></td><td>настроечный вывод, определяет режим запуска чипа</td></tr><tr><td><code>LDO</code></td><td><span class="pindir pindir-out">OUT</span></td><td>выход встроенного линейного стабилизатора чипа</td></tr><tr><td><code>VBUS_DET</code></td><td><span class="pindir pindir-out">OUT</span></td><td>сюда чип "докладывает" другим деталям платы, что USB подключен</td></tr><tr><td><code>VBUS_OVP_OFF</code></td><td><span class="pindir pindir-in">IN</span></td><td>аварийное отключение при слишком высоком напряжении на VBUS (защита от плохого блока питания)</td></tr><tr><td><code>INT</code></td><td><span class="pindir pindir-out">OUT</span></td><td>линия прерывания — чип дёргает её, чтобы "позвать" процессор и сообщить о событии</td></tr><tr><td><code>SCL / SDA</code></td><td><span class="pindir pindir-bi">BI</span></td><td>шина I2C, по которой процессор настраивает и опрашивает чип</td></tr><tr><td><code>SYS_ALIVE</code></td><td><span class="pindir pindir-out">OUT</span></td><td>показывает, что вся система питания в порядке и жива</td></tr></table>
+<h2>Tristar (U4001) — чип USB и аксессуаров</h2>
+    <p>Это микросхема <code>CBTL1610A3BUK</code>. Она стоит прямо на входе Lightning-разъёма и делает две вещи: во-первых, по линии <code>BRICK_ID</code> определяет, что именно воткнули (зарядку, компьютер, наушники, другой аксессуар); во-вторых, коммутирует USB-данные — то есть решает, к кому именно из чипов (к основному процессору или к модему) подключить линии данных прямо сейчас. На входе стоит защитный транзистор <code>Q4001</code>, который отключает питание, если полярность перепутана (например, повреждённый кабель или короткое замыкание в разъёме).</p>
+
+    <div class="flow-block"><div class="flow-title">Заряд от USB</div><div class="flow"><div class="flow-node"><div class="t">USB VBUS</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">Tristar</div><div class="s">U4001</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">CON_DET_L / BRICK_ID</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.30s;"></div></div><div class="flow-node"><div class="t">Tigris</div><div class="s">U2101</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.45s;"></div></div><div class="flow-node"><div class="t">Q2101</div><div class="s">ACT_DIODE</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.60s;"></div></div><div class="flow-node"><div class="t">Батарея</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+
+    <h3>Ключевые ножки Tristar (U4001)</h3><div class="pin-legend"><span class="pindir pindir-in">IN</span> сигнал заходит в чип &nbsp; <span class="pindir pindir-out">OUT</span> сигнал выходит из чипа &nbsp; <span class="pindir pindir-bi">BI</span> в обе стороны &nbsp; <span class="pindir pindir-pwr">PWR</span> питание</div><table><tr><th>Ножка</th><th>Направление</th><th>Что делает</th></tr><tr><td><code>BRICK_ID</code></td><td><span class="pindir pindir-in">IN</span></td><td>по этой линии чип определяет, что именно воткнули в Lightning-разъём</td></tr><tr><td><code>CON_DET_L</code></td><td><span class="pindir pindir-in">IN</span></td><td>сигнализирует, что разъём вообще физически подключен</td></tr><tr><td><code>DP1/DN1, DP2/DN2</code></td><td><span class="pindir pindir-bi">BI</span></td><td>две пары линий USB-данных — чип решает, какую из них куда подключить</td></tr><tr><td><code>ACC1, ACC2</code></td><td><span class="pindir pindir-bi">BI</span></td><td>линии связи с самим Lightning-аксессуаром (не USB-хостом)</td></tr><tr><td><code>SWITCH_EN</code></td><td><span class="pindir pindir-in">IN</span></td><td>включает/выключает внутренние переключатели чипа</td></tr><tr><td><code>HOST_RESET</code></td><td><span class="pindir pindir-out">OUT</span></td><td>чип может сбросить связку USB, если что-то пошло не так</td></tr><tr><td><code>SCL / SDA</code></td><td><span class="pindir pindir-bi">BI</span></td><td>шина I2C для настройки чипа от процессора</td></tr><tr><td><code>INT</code></td><td><span class="pindir pindir-out">OUT</span></td><td>линия прерывания к процессору</td></tr><tr><td><code>UART0-2 TX/RX</code></td><td><span class="pindir pindir-bi">BI</span></td><td>три отдельных последовательных канала (например, для заводской диагностики и отладки)</td></tr><tr><td><code>JTAG_DIO / JTAG_CLK</code></td><td><span class="pindir pindir-in">IN</span></td><td>служебные линии для заводского программирования/тестирования</td></tr></table>
+<h2>Питание для Lightning-аксессуаров (Accessory Buck)</h2>
+    <p>Отдельная маленькая цепочка формирует переменное напряжение, которое телефон может выдавать наружу через Lightning-разъём — например, для питания некоторых аксессуаров. Микросхема <code>U2700</code> (модель FAN53612) регулирует это напряжение по команде от основного процессора.</p>
+
+    <div class="flow-block"><div class="flow-title">Питание аксессуара (Accessory Buck)</div><div class="flow"><div class="flow-node"><div class="t">AP GPIO1</div><div class="s">VSEL</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">U2700</div><div class="s">FAN53612</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">U2701 + Q2700/Q2701</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.30s;"></div></div><div class="flow-node"><div class="t">PP_ACC_VAR</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.45s;"></div></div><div class="flow-node"><div class="t">Lightning-разъём</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+
+    <h3>Ключевые ножки Компаратор в Accessory Buck (U2701, SCY992200A)</h3><div class="pin-legend"><span class="pindir pindir-in">IN</span> сигнал заходит в чип &nbsp; <span class="pindir pindir-out">OUT</span> сигнал выходит из чипа &nbsp; <span class="pindir pindir-bi">BI</span> в обе стороны &nbsp; <span class="pindir pindir-pwr">PWR</span> питание</div><table><tr><th>Вывод</th><th>Направление</th><th>Что делает</th></tr><tr><td><code>IN+ / IN-</code></td><td><span class="pindir pindir-in">IN</span></td><td>два входа сравнения — компаратор смотрит, какое из напряжений выше</td></tr><tr><td><code>OUT</code></td><td><span class="pindir pindir-out">OUT</span></td><td>результат сравнения — управляет транзисторами Q2700/Q2701, чтобы работать как "идеальный диод"</td></tr><tr><td><code>VCC / VEE</code></td><td><span class="pindir pindir-pwr">PWR</span></td><td>питание самого компаратора (VEE — минус/земля для этой микросхемы)</td></tr></table>
+
+    <h2>Буст-конвертер (U2301)</h2>
+    <p>"Буст" значит "повышающий". Эта микросхема следит за главной линией питания <code>PP_VDD_MAIN</code>: если батарея садится и напряжение падает ниже 3.4 вольта, буст-конвертер поднимает его обратно до 3.4В на отдельной линии <code>PP_VDD_BOOST</code>. Эта линия питает дисплей и подсветку — то есть даже на почти разряженной батарее экран должен нормально светить.</p>
+
+    <div class="flow-block"><div class="flow-title">Буст-конвертер</div><div class="flow"><div class="flow-node"><div class="t">PP_VDD_MAIN</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">U2301</div><div class="s">SN61280D</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">PP_VDD_BOOST</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.30s;"></div></div><div class="flow-node"><div class="t">Дисплей / подсветка</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+
+    <div class="callout">Телефон не заряжается от USB, но нормально включается от исправной батареи — начинай проверку с линии VBUS и микросхемы Tristar, а не сразу лезь в Tigris.</div>
+
+    <div class="fixbox"><div class="ft">Примеры из практики</div><div class="fix-item"><div class="fs">USB-кабель подключён, но телефон никак не реагирует, компьютер вообще не видит устройство.</div><div class="fc"><b>Что проверить:</b> Tristar (<code>U4001</code>) — конкретно линии данных USB и <code>BRICK_ID</code>. Эта зона часто страдает при попадании влаги в Lightning-разъём.</div></div><div class="fix-item"><div class="fs">Заряжается очень медленно, или заряд то останавливается, то возобновляется сам по себе.</div><div class="fc"><b>Что проверить:</b> Tigris (<code>U2101</code>) и его обвязку, а также транзистор <code>Q2101</code> (активный диод) — его частичный пробой часто даёт именно такой прерывистый заряд.</div></div></div>
+    <div class="keybox"><div class="kt">Запомни эти названия</div><div class="kgroup"><div class="klabel">МИКРОСХЕМЫ</div><span class="pill">Tigris (U2101)</span><span class="pill">Tristar (U4001)</span><span class="pill">Q4001</span><span class="pill">U2700</span></div><div class="kgroup"><div class="klabel">ЛИНИИ / СИГНАЛЫ</div><span class="pill">VBUS</span><span class="pill">BAT</span><span class="pill">PP_VDD_MAIN</span><span class="pill">PP_VDD_BOOST</span></div></div>
+`,
+  questions: [
+    { q:"Что делает Tristar?", opts:["Заряжает батарею","Определяет тип аксессуара и коммутирует USB-данные","Формирует 1.8В","Хранит прошивку"], correct:1, why:"Tristar — USB/аксессуар контроллер." },
+    { q:"Активный диод в цепи Tigris — это:", opts:["Q2101","L2301","C2101","R2101"], correct:0, why:"Q2101 — active diode транзистор." },
+    { q:"Буст-конвертер поднимает PP_VDD_MAIN, если оно падает ниже:", opts:["5.0В","3.4В","1.8В","4.2В"], correct:1, why:"Порог 3.4В по комментарию в схеме." },
+    { q:"Защитный полевик обратной полярности на входе USB, управляемый Tristar:", opts:["Q4001","Q2101","Q2700","Q2701"], correct:0, why:"Q4001 — reverse gate FET." },
+    { q:"Регулируемый бак FAN53612 для аксессуаров управляется сигналом:", opts:["PP_VDD_MAIN","VSEL с AP","ACT_DIODE","BOOT"], correct:1, why:"VSEL задаёт выходное напряжение 1.5–1.9В." },
+    { q:"Не заряжается от USB, но от батареи включается нормально — с чего начать?", opts:["С NAND","С цепи VBUS/Tigris/Tristar","С дисплея","С антенн"], correct:1, why:"Проблема именно в пути питания от USB." }
+  ]
+},
+
+{
+  id: 4,
+  title: "PMU и загрузочные страппинги",
+  lecture: `
+    <p>PMU — это отдельная микросхема, главная задача которой: взять одно напряжение батареи и "нарезать" из него много разных, более мелких напряжений под разные части платы. Разберём, как это устроено, и что ещё PMU делает помимо этого.</p>
+
+    <h2>Как PMU делает разные напряжения</h2>
+    <p>Есть два типа таких "нарезающих" узлов внутри PMU: BUCK (импульсный преобразователь — более экономичный, но сложнее устроен) и LDO (линейный стабилизатор — проще, но немного менее экономичный). PMU содержит сразу много таких узлов: одни называются BUCK0, BUCK1... и так до BUCK9, другие — LDO1, LDO2... до LDO19. Каждый из них питает свою группу деталей: например один BUCK — только процессор, другой — только память, третий — только память видеочасти (GPU) и так далее.</p>
+
+    <div class="flow-block"><div class="flow-title">Формирование рельсов</div><div class="flow"><div class="flow-node"><div class="t">PP_VDD_MAIN</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">PMU</div><div class="s">BUCK/LDO</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">BUCK0-9 / LDO1-19</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.30s;"></div></div><div class="flow-node"><div class="t">CPU / GPU / SoC / память / аудио</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+
+    <h3>Ключевые ножки PMU (главный чип питания платы)</h3><div class="pin-legend"><span class="pindir pindir-in">IN</span> сигнал заходит в чип &nbsp; <span class="pindir pindir-out">OUT</span> сигнал выходит из чипа &nbsp; <span class="pindir pindir-bi">BI</span> в обе стороны &nbsp; <span class="pindir pindir-pwr">PWR</span> питание</div><table><tr><th>Ножка</th><th>Направление</th><th>Что делает</th></tr><tr><td><code>RESET* / RESET_IN2 / RESET_IN3</code></td><td><span class="pindir pindir-out">OUT</span></td><td>линии сброса — по ним PMU может перезапустить разные части платы</td></tr><tr><td><code>SHDN</code></td><td><span class="pindir pindir-in">IN</span></td><td>полное выключение (shutdown) всей системы</td></tr><tr><td><code>PS_HOLD</code></td><td><span class="pindir pindir-in">IN</span></td><td>процессор "держит" эту линию, пока хочет оставаться включённым — если её отпустить, PMU выключит питание</td></tr><tr><td><code>IRQ*</code></td><td><span class="pindir pindir-out">OUT</span></td><td>линия прерывания к процессору — "эй, тут что-то произошло"</td></tr><tr><td><code>SDA / SCL / SCLK / MISO / MOSI</code></td><td><span class="pindir pindir-bi">BI</span></td><td>сразу несколько шин управления (I2C и SPI) для настройки разных внутренних узлов PMU</td></tr><tr><td><code>AMUX_A0-7, AMUX_B0-7</code></td><td><span class="pindir pindir-in">IN</span></td><td>входы аналогового мультиплексора — сюда заведены все термисторы и точки для диагностики</td></tr><tr><td><code>ACTIVE_RDY / SLEEP1_RDY</code></td><td><span class="pindir pindir-out">OUT</span></td><td>PMU докладывает, в каком режиме энергосбережения сейчас система</td></tr><tr><td><code>OUT_32K</code></td><td><span class="pindir pindir-out">OUT</span></td><td>выход опорной частоты 32.768 кГц для часов реального времени</td></tr></table>
+<h2>Как PMU "подглядывает" за температурой (AMUX)</h2>
+    <p>На разных участках платы стоят маленькие термисторы (детали, которые меняют сопротивление в зависимости от температуры) — например у процессора, у радиомодуля, у камеры. Все они по очереди подключаются к одному общему измерителю внутри PMU через переключатель, который называется AMUX (аналоговый мультиплексор). Так вместо десятка отдельных измерителей температуры используется всего один, который PMU быстро переключает между точками.</p>
+
+    <div class="flow-block"><div class="flow-title">Диагностика через AMUX</div><div class="flow"><div class="flow-node"><div class="t">Термистор</div><div class="s">NTC</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">PMU AMUX</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">PMU_ADC_IN</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.30s;"></div></div><div class="flow-node"><div class="t">Тепловая защита</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+
+    <h2>Как плата "узнаёт себя" при включении (BOARD_ID / BOARD_REV)</h2>
+    <p>На плате есть небольшая группа резисторов (обозначены R0501–R0509), соединённых определённым образом. Они образуют своего рода "код" — комбинацию высоких и низких уровней на нескольких ножках процессора. По этому коду прошивка при включении узнаёт, какая именно это плата и какой ревизии (версии) — это нужно, потому что разные ревизии платы могут чуть отличаться друг от друга.</p>
+
+    <div class="flow-block"><div class="flow-title">Идентификация платы при старте</div><div class="flow"><div class="flow-node"><div class="t">R0501-R0509</div><div class="s">лесенка</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">SoC</div><div class="s">BOARD_ID/REV</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">Прошивка при загрузке</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+
+    <h2>Кнопки</h2>
+    <p>Кнопки громкости и включения подключены не к основному процессору напрямую, а к PMU. PMU сам обрабатывает нажатия и уже потом сообщает о них процессору.</p>
+
+    <div class="callout">Сигнал с названием <code>PMU_TO_AP_FORCE_DFU</code> — это команда от PMU, которая принудительно переводит телефон в специальный сервисный режим восстановления прошивки (DFU). Это полезно знать при восстановлении "мёртвого" телефона.</div>
+
+    <div class="fixbox"><div class="ft">Примеры из практики</div><div class="fix-item"><div class="fs">Телефон включается и почти сразу перезагружается по кругу (bootloop), не доходя до рабочего стола.</div><div class="fc"><b>Что проверить:</b> все ли BUCK/LDO рельсы PMU выдают нужное напряжение. Даже одна просевшая линия питания процессора может вызывать циклическую перезагрузку.</div></div><div class="fix-item"><div class="fs">Телефон заметно греется в районе PMU даже в режиме ожидания, экран выключен.</div><div class="fc"><b>Что проверить:</b> возможен пробой одного из выходных конденсаторов на линии BUCK/LDO. Поищи горячую деталь тепловизором или очень аккуратно пальцем рядом с зоной PMU (ROOM=PMU в спецификации подскажет зону на плате).</div></div></div>
+    <div class="keybox"><div class="kt">Запомни эти названия</div><div class="kgroup"><div class="klabel">МИКРОСХЕМЫ</div><span class="pill">PMU</span></div><div class="kgroup"><div class="klabel">ЛИНИИ / СИГНАЛЫ</div><span class="pill">BUCK0-9</span><span class="pill">LDO1-19</span><span class="pill">BOARD_ID</span><span class="pill">BOARD_REV</span></div></div>
+`,
+  questions: [
+    { q:"BUCK и LDO — это:", opts:["Типы разъёмов","BUCK — импульсный, LDO — линейный стабилизатор","Шины I2C","Тестовые точки"], correct:1, why:"Два типа регуляторов напряжения." },
+    { q:"NTC-термисторы на плате нужны для:", opts:["Измерения температуры / тепловой защиты","Заряда батареи","Идентификации платы","Загрузки прошивки"], correct:0, why:"Термозащита разных зон." },
+    { q:"BOARD_ID/BOARD_REV резисторная лесенка нужна для:", opts:["Громкости динамика","Идентификации ревизии платы при загрузке","Регулировки яркости","Выбора языка"], correct:1, why:"Аппаратная идентификация платы." },
+    { q:"AMUX в PMU используется для:", opts:["Переключения SIM","Считывания разных аналоговых сигналов через один ADC","Переключения антенн","Переключения Wi-Fi/BT"], correct:1, why:"Диагностический мультиплексор." },
+    { q:"PMU_TO_AP_FORCE_DFU — это сигнал, который:", opts:["Включает подсветку","Переводит AP в режим DFU (восстановление прошивки)","Заряжает конденсатор","Переключает SIM"], correct:1, why:"Служебный сигнал восстановления." },
+    { q:"Кнопки громкости и питания подключены напрямую к:", opts:["SoC (AP)","PMU","NAND","Дисплею"], correct:1, why:"Именно PMU их обрабатывает." }
+  ]
+},
+
+{
+  id: 5,
+  title: "SoC (AP): питание, DDR, MIPI, USB",
+  lecture: `
+    <p>Теперь переходим к самой главной микросхеме в телефоне — основному процессору (в документации он называется AP, Application Processor, а на схеме подписан как SoC). Разберём, как к нему подключены память, экран и камера.</p>
+
+    <h2>Процессор и память — это один корпус</h2>
+    <p>В спецификации рядом с процессором написано <code>CAYMAN-2GB-20NM-DDR-M</code>. Это значит: сам процессор и 2 гигабайта оперативной памяти (DDR) находятся не в двух разных микросхемах рядом друг с другом, а спрятаны в одном общем корпусе, один поверх другого. Со стороны выглядит как одна деталь, а внутри — две.</p>
+
+    <h2>У процессора несколько отдельных линий питания</h2>
+    <p>У процессора не одна линия питания, а несколько отдельных: одна только для вычислительных ядер (<code>VDD_CPU</code>), другая только для видеочасти (<code>VDD_GPU</code>), третья для остальной логики (<code>VDD_SOC</code>). Причём для памяти самих ядер (это внутренняя "записная книжка" процессора, где хранится состояние, пока он работает) есть ещё отдельные линии — <code>VDD_CPU_SRAM</code> и <code>VDD_GPU_SRAM</code>. Это сделано, чтобы можно было, например, приглушить питание логики процессора, но сохранить питание этой внутренней памяти — тогда данные не потеряются.</p>
+
+    <h2>Хранилище (NAND) подключено необычно</h2>
+    <p>В большинстве старых устройств память-хранилище подключалась по простой "параллельной" шине. Здесь же используется интерфейс PCIe — это тот же тип соединения, что используется в SSD-дисках компьютеров. То есть хранилище в этом телефоне работает как маленький SSD-диск, а не как классическая "флешка".</p>
+
+    <div class="flow-block"><div class="flow-title">NAND / Wi-Fi / модем через PCIe</div><div class="flow"><div class="flow-node"><div class="t">SoC</div><div class="s">AP</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">PCIe LINK 0-3</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">NAND / Wi-Fi / BB-модем</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+
+    <h3>Ключевые ножки Процессор — блок USB/JTAG/XTAL (часть SoC)</h3><div class="pin-legend"><span class="pindir pindir-in">IN</span> сигнал заходит в чип &nbsp; <span class="pindir pindir-out">OUT</span> сигнал выходит из чипа &nbsp; <span class="pindir pindir-bi">BI</span> в обе стороны &nbsp; <span class="pindir pindir-pwr">PWR</span> питание</div><table><tr><th>Ножка</th><th>Направление</th><th>Что делает</th></tr><tr><td><code>XI0 / XO0</code></td><td><span class="pindir pindir-bi">BI</span></td><td>вход и выход главного кварца 24МГц — отсюда процессор берёт свой тактовый ритм</td></tr><tr><td><code>USB_DP / USB_DM</code></td><td><span class="pindir pindir-bi">BI</span></td><td>пара линий данных встроенного USB-порта процессора</td></tr><tr><td><code>USB_VBUS</code></td><td><span class="pindir pindir-in">IN</span></td><td>процессор "видит" по этой линии, что на USB есть питание</td></tr><tr><td><code>USB_ID</code></td><td><span class="pindir pindir-in">IN</span></td><td>определяет роль USB-порта (кто здесь хост, а кто устройство)</td></tr><tr><td><code>JTAG_TCK / JTAG_TMS / JTAG_TDI / JTAG_TDO</code></td><td><span class="pindir pindir-bi">BI</span></td><td>стандартный отладочный интерфейс JTAG — используется на заводе и для глубокой диагностики</td></tr><tr><td><code>JTAG_TRST*</code></td><td><span class="pindir pindir-in">IN</span></td><td>сброс именно отладочного JTAG-модуля</td></tr><tr><td><code>COLD_RESET*</code></td><td><span class="pindir pindir-in">IN</span></td><td>полный ('холодный') сброс всего процессора</td></tr><tr><td><code>WDOG</code></td><td><span class="pindir pindir-out">OUT</span></td><td>сторожевой таймер — сигнал, что процессор всё ещё жив и не завис</td></tr></table>
+<h2>Экран и камера подключены по MIPI</h2>
+    <p>MIPI — это тип быстрой парной линии связи, специально придуманной для передачи видео (в отличие от USB, которая универсальная). По ней процессор передаёт картинку на экран и получает картинку с камеры. У камеры, кроме линий MIPI, есть ещё отдельная линия I2C — по ней процессор настраивает саму камеру (выдержку, включение и т.д.), а MIPI используется только для передачи самого изображения.</p>
+
+    <div class="flow-block"><div class="flow-title">Дисплей через MIPI</div><div class="flow"><div class="flow-node"><div class="t">SoC MIPI</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">MIPID_DPCLK/DATA</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">LCM</div><div class="s">дисплей</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+    <div class="flow-block"><div class="flow-title">Камера через ISP</div><div class="flow"><div class="flow-node"><div class="t">Камера</div><div class="s">sensor</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">ISP_I2C0-3 + MIPI0/1C</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">SoC</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+
+    <h2>AOP — маленький помощник процессора</h2>
+    <p>AOP расшифровывается как "всегда включённый сопроцессор" (Always-On Processor). Это маленький отдельный вычислительный блок внутри того же корпуса, что и основной процессор. Пока телефон "спит" и экран выключен, именно AOP следит за датчиками движения — а основной процессор в это время может быть почти полностью выключен, экономя батарею.</p>
+
+    <div class="fixbox"><div class="ft">Примеры из практики</div><div class="fix-item"><div class="fs">Телефон виснет на процессе загрузки (яблоко), иногда доходит до полосы загрузки, иногда — нет, поведение нестабильное.</div><div class="fc"><b>Что проверить:</b> линии MIPI к дисплею и питание SoC. Нестабильная, каждый раз разная картина загрузки часто говорит о плавающем (непропаянном) контакте в BGA под процессором.</div></div><div class="fix-item"><div class="fs">После замены камеры она вообще не запускается — в приложении камеры чёрный экран.</div><div class="fc"><b>Что проверить:</b> целостность линий MIPI и I2C к камере (<code>ISP_I2C0-3</code>) — возможен обрыв в шлейфе камеры или плохой контакт в её разъёме.</div></div></div>
+    <div class="keybox"><div class="kt">Запомни эти названия</div><div class="kgroup"><div class="klabel">МИКРОСХЕМЫ</div><span class="pill">SoC / AP</span></div><div class="kgroup"><div class="klabel">ЛИНИИ / СИГНАЛЫ</div><span class="pill">VDD_CPU</span><span class="pill">VDD_GPU</span><span class="pill">VDD_SOC</span><span class="pill">MIPI</span></div></div>
+`,
+  questions: [
+    { q:"NAND-память подключена к SoC через:", opts:["Классическую параллельную NAND-шину","PCIe (NVMe)","I2C","SPI"], correct:1, why:"Современный NVMe-подобный интерфейс." },
+    { q:"Зачем отдельные VDD_CPU_SRAM/VDD_GPU_SRAM, отдельно от VDD_CPU/GPU?", opts:["Ошибка дублирования","SRAM может питаться отдельно, например для сохранения данных при пониженном питании логики","Для яркости","Для звука"], correct:1, why:"Раздельное питание логики и памяти ядра." },
+    { q:"AOP — это:", opts:["Отдельный аудиокодек","Сопроцессор 'always-on' для датчиков при спящем AP","Название NAND","Название драйвера дисплея"], correct:1, why:"Постоянно активный низкопотребляющий сопроцессор." },
+    { q:"AP_VDD_CPU_SENSE нужен для:", opts:["Удалённого измерения напряжения на кристалле для компенсации просадки","Заряда батареи","SIM","Термозащиты дисплея"], correct:0, why:"Remote voltage sensing." },
+    { q:"Дисплей и камера подключены к SoC через:", opts:["I2C","MIPI","USB","UART"], correct:1, why:"Дифференциальные MIPI-шины." },
+    { q:"'CAYMAN-2GB-20NM-DDR-M' в схеме означает:", opts:["Отдельную микросхему DDR рядом с SoC","SoC и DDR объединены в один корпус (PoP)","Модель камеры","Название NAND"], correct:1, why:"Package-on-Package." }
+  ]
+},
+
+{
+  id: 6,
+  title: "NAND (память)",
+  lecture: `
+    <p>В прошлой теме мы увидели, что хранилище подключено по PCIe, как маленький SSD. Здесь разберём саму микросхему хранилища подробнее.</p>
+
+    <h2>U1701 — микросхема хранилища</h2>
+    <p>Эта микросхема физически хранит всё содержимое телефона: систему, фото, приложения. В спецификации есть несколько вариантов этой детали — на 32, 128 или 256 гигабайт. Это не ошибка и не путаница в документации — так и должно быть, просто разные модели телефона (по объёму памяти) используют разные варианты этой детали.</p>
+
+    <h2>Как процессор общается с хранилищем</h2>
+    <p>Связь идёт по нескольким быстрым парным линиям (это интерфейс PCIe, о котором говорили в прошлой теме). Кроме них есть отдельная линия сброса (<code>AP_TO_NAND_RESET_L</code>) и линия тактирования (<code>AP_TO_NAND_SYS_CLK</code>), по которой процессор "подаёт ритм" работы хранилищу.</p>
+
+    <div class="flow-block"><div class="flow-title">Обмен данными с NAND</div><div class="flow"><div class="flow-node"><div class="t">SoC</div><div class="s">AP</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">PCIE_AP_TO_NAND_TXD/RXD</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">NAND</div><div class="s">U1701</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+
+    <h3>Ключевые ножки NAND (U1701)</h3><div class="pin-legend"><span class="pindir pindir-in">IN</span> сигнал заходит в чип &nbsp; <span class="pindir pindir-out">OUT</span> сигнал выходит из чипа &nbsp; <span class="pindir pindir-bi">BI</span> в обе стороны &nbsp; <span class="pindir pindir-pwr">PWR</span> питание</div><table><tr><th>Ножка</th><th>Направление</th><th>Что делает</th></tr><tr><td><code>RESET*</code></td><td><span class="pindir pindir-in">IN</span></td><td>сброс микросхемы хранилища</td></tr><tr><td><code>PCIE_TX0/1_P/M</code></td><td><span class="pindir pindir-out">OUT</span></td><td>быстрые дифференциальные пары — данные из хранилища к процессору</td></tr><tr><td><code>PCIE_RX0/1_P/M</code></td><td><span class="pindir pindir-in">IN</span></td><td>быстрые дифференциальные пары — данные от процессора в хранилище</td></tr><tr><td><code>PCIE_REFCLK_P/N</code></td><td><span class="pindir pindir-in">IN</span></td><td>опорная тактовая частота для PCIe-связи</td></tr><tr><td><code>PCIE_CLKREQ*</code></td><td><span class="pindir pindir-out">OUT</span></td><td>хранилище "просит" процессор дать тактовый сигнал, когда он ему нужен</td></tr><tr><td><code>ZQ</code></td><td><span class="pindir pindir-pwr">PWR</span></td><td>калибровочный резистор — по нему хранилище настраивает сопротивление своих линий</td></tr><tr><td><code>VREF</code></td><td><span class="pindir pindir-pwr">PWR</span></td><td>опорное напряжение для правильного считывания уровней сигнала</td></tr><tr><td><code>VDD / VDDIO / AVDD1</code></td><td><span class="pindir pindir-pwr">PWR</span></td><td>несколько разных линий питания под разные внутренние части микросхемы</td></tr></table>
+<h2>Защита от повреждения при разряде батареи</h2>
+    <p>Есть специальный сигнал от PMU к хранилищу — <code>PMU_TO_NAND_LOW_BATT_BOOT_L</code>. Смысл простой: если батарея вот-вот сядет прямо во время записи данных, есть риск повредить содержимое хранилища (как выдернуть флешку из компьютера во время копирования файла). Этот сигнал заранее предупреждает хранилище о таком риске.</p>
+
+    <div class="flow-block"><div class="flow-title">Защита при низкой батарее</div><div class="flow"><div class="flow-node"><div class="t">PMU</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">PMU_TO_NAND_LOW_BATT_BOOT_L</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">NAND</div><div class="s">защита записи</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+
+    <h2>Калибровка сигнала</h2>
+    <p>Рядом с хранилищем есть один особый резистор — <code>NAND_ZQ</code>. Он не делает ничего "активного", а просто служит эталоном: по нему хранилище настраивает (калибрует) свои внутренние линии, чтобы сигнал на высокой скорости передавался чисто, без искажений.</p>
+
+    <div class="callout">Если телефон завис на логотипе или вообще не грузится дальше загрузочного экрана — логичное место для проверки: питание хранилища (там несколько напряжений — 1.8В, 0.9В, 3.0В) и качество пайки самой микросхемы (это BGA-корпус, то есть шарики припоя спрятаны под деталью, и их не видно глазами).</div>
+
+    <div class="fixbox"><div class="ft">Примеры из практики</div><div class="fix-item"><div class="fs">Телефон завис на белом экране/логотипе Apple и не идёт дальше загрузки.</div><div class="fc"><b>Что проверить:</b> питание хранилища NAND (1.8В / 0.9В / 3.0В) и целостность пайки его корпуса — это классическая причина 'no-boot' от отходящей NAND.</div></div><div class="fix-item"><div class="fs">После падения телефон включается, но данные повреждены, приложения постоянно вылетают.</div><div class="fc"><b>Что проверить:</b> возможна микротрещина в BGA-корпусе хранилища из-за удара. Сначала проверь механически (переустановка/пропайка корпуса), не спеши сразу менять деталь.</div></div></div>
+    <div class="keybox"><div class="kt">Запомни эти названия</div><div class="kgroup"><div class="klabel">МИКРОСХЕМЫ</div><span class="pill">U1701 (NAND)</span></div><div class="kgroup"><div class="klabel">ЛИНИИ / СИГНАЛЫ</div><span class="pill">PCIE_AP_TO_NAND_TXD/RXD</span><span class="pill">AP_TO_NAND_RESET_L</span><span class="pill">NAND_ZQ</span></div></div>
+`,
+  questions: [
+    { q:"NAND в этой схеме — это фактически:", opts:["Обычная параллельная флеш-память","SSD-подобный накопитель с PCIe/NVMe интерфейсом","SD-карта","EEPROM"], correct:1, why:"Современный интерфейс, не классический NAND-bus." },
+    { q:"PMU_TO_NAND_LOW_BATT_BOOT_L нужен, чтобы:", opts:["Увеличить скорость записи","Защитить NAND от повреждения данных при критически низкой батарее во время записи","Включить подсветку","Сбросить пароль"], correct:1, why:"Защита от brownout-повреждения." },
+    { q:"NAND_ZQ отвечает за:", opts:["Калибровку выходного импеданса линий","Зарядку батареи","Температуру","Громкость"], correct:0, why:"Импедансная калибровка для качественного сигнала." },
+    { q:"Телефон не грузится дальше логотипа — куда логично посмотреть по этой теме?", opts:["На антенны","На цепь NAND (питание, PCIe-линии, пайку BGA)","На динамик","На кнопку громкости"], correct:1, why:"Классический симптом проблем с накопителем." },
+    { q:"Несколько вариантов NAND_32G/128G/256G в BOM означают:", opts:["Ошибку схемы","Разные опции объёма памяти под разные комплектации","Разные ревизии платы","Разных производителей экрана"], correct:1, why:"Официальные BOM-опции по ёмкости." },
+    { q:"Один из рельсов питания NAND в нуле, но телефон местами загружается/виснет на логотипе — вероятная причина:", opts:["Обрыв/КЗ на одной из линий питания NAND","Проблема SIM-лотка","Неисправность динамика","Разряженная батарея"], correct:0, why:"Питание NAND — первое, что проверяют при таком симптоме." }
+  ]
+},
+
+{
+  id: 7,
+  title: "Аудио: кодек Caltra, усилители, ARC",
+  lecture: `
+    <p>Теперь про звук: как микрофоны попадают в телефон, кто усиливает сигнал на динамики, и что за отдельная деталь дрожит вместо динамика (виброотклик).</p>
+
+    <h2>Аудиокодек Caltra (U3101)</h2>
+    <p>"Кодек" — это микросхема, которая превращает аналоговый звук (то, что улавливают микрофоны) в цифровой сигнал, понятный процессору, и наоборот — превращает цифровой звук обратно в аналоговый для наушников. В телефоне несколько микрофонов (нижний, задний, передний), и все они заходят на разные входы этого одного кодека, подписанные <code>AIN1</code>–<code>AIN7</code>.</p>
+
+    <div class="flow-block"><div class="flow-title">Микрофоны → кодек</div><div class="flow"><div class="flow-node"><div class="t">Микрофоны</div><div class="s">AIN1-7</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">Caltra</div><div class="s">U3101</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">PDM / I2S</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+
+    <h3>Ключевые ножки Caltra (кодек) (U3101, CS42L71)</h3><div class="pin-legend"><span class="pindir pindir-in">IN</span> сигнал заходит в чип &nbsp; <span class="pindir pindir-out">OUT</span> сигнал выходит из чипа &nbsp; <span class="pindir pindir-bi">BI</span> в обе стороны &nbsp; <span class="pindir pindir-pwr">PWR</span> питание</div><table><tr><th>Ножка</th><th>Направление</th><th>Что делает</th></tr><tr><td><code>AIN1+/- ... AIN7+/-</code></td><td><span class="pindir pindir-in">IN</span></td><td>аналоговые входы — сюда заходят разные микрофоны</td></tr><tr><td><code>DMIC1-4_CLK / DMIC1-4_DATA</code></td><td><span class="pindir pindir-bi">BI</span></td><td>входы для цифровых микрофонов (у них уже готовый цифровой сигнал, а не аналоговый)</td></tr><tr><td><code>HPOUTA / HPOUTB</code></td><td><span class="pindir pindir-out">OUT</span></td><td>аналоговые выходы на наушники</td></tr><tr><td><code>HSIN+/-</code></td><td><span class="pindir pindir-in">IN</span></td><td>вход с микрофона гарнитуры (если наушники с микрофоном)</td></tr><tr><td><code>HPDETECT</code></td><td><span class="pindir pindir-out">OUT</span></td><td>определяет, воткнуты ли вообще наушники в разъём</td></tr><tr><td><code>PDM_CLK / PDM_DATA</code></td><td><span class="pindir pindir-out">OUT</span></td><td>цифровой выход на усилители динамиков</td></tr><tr><td><code>MBUS_REF, DP, DN</code></td><td><span class="pindir pindir-bi">BI</span></td><td>линии шины Mikeybus — цифровой звук в Lightning-наушники</td></tr></table>
+<h2>Два усилителя для динамиков</h2>
+    <p>Обычный сигнал с кодека слишком слабый, чтобы раскачать сам динамик — нужен отдельный усилитель мощности. В телефоне их два: один усилитель ближе к южному краю платы, другой — к северному (условно "верхний" и "нижний" динамик). Оба усилителя — это одна и та же модель микросхемы, <code>CS35L26-A1</code>. У каждого усилителя есть линии обратной связи <code>VSNS</code> и <code>ISNS</code> (замер напряжения и тока на выходе) — по ним усилитель следит, не перегружает ли он динамик и не перегревается ли сам.</p>
+
+    <div class="flow-block"><div class="flow-title">Защита динамика</div><div class="flow"><div class="flow-node"><div class="t">Speaker Amp</div><div class="s">U3402/U3301</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">VSNS/ISNS</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">Контроль/защита</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+
+    <h3>Ключевые ножки Усилитель динамика (CS35L26-A1)</h3><div class="pin-legend"><span class="pindir pindir-in">IN</span> сигнал заходит в чип &nbsp; <span class="pindir pindir-out">OUT</span> сигнал выходит из чипа &nbsp; <span class="pindir pindir-bi">BI</span> в обе стороны &nbsp; <span class="pindir pindir-pwr">PWR</span> питание</div><table><tr><th>Ножка</th><th>Направление</th><th>Что делает</th></tr><tr><td><code>VP</code></td><td><span class="pindir pindir-pwr">PWR</span></td><td>основное питание усилителя</td></tr><tr><td><code>SW, VBST_A/B</code></td><td><span class="pindir pindir-out">OUT</span></td><td>узел встроенного повышающего преобразователя (буста) — усилителю нужно больше напряжения, чем даёт основное питание</td></tr><tr><td><code>OUT+ / OUT-</code></td><td><span class="pindir pindir-out">OUT</span></td><td>выход прямо на сам динамик</td></tr><tr><td><code>VSNS+/-, ISNS+/-</code></td><td><span class="pindir pindir-in">IN</span></td><td>обратная связь по напряжению и току — защита динамика от перегрузки и перегрева</td></tr><tr><td><code>SDA / SCL</code></td><td><span class="pindir pindir-bi">BI</span></td><td>шина I2C для настройки усилителя</td></tr><tr><td><code>SCLK / LRCK / SDIN / SDOUT</code></td><td><span class="pindir pindir-bi">BI</span></td><td>шина I2S — по ней приходит сам цифровой звук</td></tr><tr><td><code>RESET* / INT*</code></td><td><span class="pindir pindir-in">IN</span></td><td>сброс микросхемы и линия прерывания (INT* выходит из чипа к процессору)</td></tr></table>
+<h2>ARC-драйвер — не для звука, а для вибрации</h2>
+    <p>Это ещё одна такая же микросхема (тот же <code>CS35L26-A1</code>), но подключена она не к динамику, а к соленоиду — это деталь, которая физически дёргается/вибрирует (похоже на моторчик тактильного отклика). То есть один и тот же тип чипа используют и для звука, и для вибрации, просто на выходе разная нагрузка.</p>
+
+    <h2>Кто раздаёт звуковые потоки по всем этим чипам</h2>
+    <p>Между процессором и всеми этими четырьмя чипами (кодек, два усилителя, ARC) стоит небольшая пара помощников: маленький микроконтроллер Homer и небольшая программируемая микросхема Maggie. Вместе они разбирают общий цифровой аудиопоток от процессора и раздают нужные кусочки каждому конкретному чипу.</p>
+
+    <div class="flow-block"><div class="flow-title">Маршрутизация звука</div><div class="flow"><div class="flow-node"><div class="t">AP / AOP</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">Homer</div><div class="s">U3601</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">Maggie</div><div class="s">U3602</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.30s;"></div></div><div class="flow-node"><div class="t">Speaker Amp 1/2, ARC, кодек</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+
+    <h3>Ключевые линии Homer + Maggie (STM32L031 + ICE5LP4K)</h3><div class="pin-legend"><span class="pindir pindir-in">IN</span> сигнал заходит в чип &nbsp; <span class="pindir pindir-out">OUT</span> сигнал выходит из чипа &nbsp; <span class="pindir pindir-bi">BI</span> в обе стороны &nbsp; <span class="pindir pindir-pwr">PWR</span> питание</div><table><tr><th>Вывод</th><th>Направление</th><th>Что делает</th></tr><tr><td><code>UART_AP_TO_HOMER_TXD / UART_HOMER_TO_AP_RXD</code></td><td><span class="pindir pindir-bi">BI</span></td><td>последовательная связь между процессором и микроконтроллером Homer</td></tr><tr><td><code>I2C_HOMER_SDA / SCL</code></td><td><span class="pindir pindir-bi">BI</span></td><td>шина I2C, по которой процессор настраивает Homer</td></tr><tr><td><code>PMU_TO_HOMER_RESET_L</code></td><td><span class="pindir pindir-in">IN</span></td><td>PMU может сбросить Homer этой линией</td></tr><tr><td><code>AP_BI_HOMER_BOOTLOADER_ALIVE</code></td><td><span class="pindir pindir-bi">BI</span></td><td>признак того, что загрузчик Homer жив и откликается</td></tr><tr><td><code>SPI_AP_TO_MAGGIE_MOSI / SCLK, SPI_MAGGIE_TO_AP_MISO</code></td><td><span class="pindir pindir-bi">BI</span></td><td>шина SPI, по которой процессор загружает конфигурацию прямо в Maggie</td></tr><tr><td><code>AP_TO_MAGGIE_CRESETB_L</code></td><td><span class="pindir pindir-in">IN</span></td><td>сброс конфигурации Maggie — можно "перепрошить" её логику заново</td></tr><tr><td><code>MAGGIE_TO_AP_CDONE</code></td><td><span class="pindir pindir-out">OUT</span></td><td>Maggie сообщает, что конфигурация успешно загружена и она готова работать</td></tr><tr><td><code>MAGGIE_TO_HOMER_WAKE</code></td><td><span class="pindir pindir-out">OUT</span></td><td>Maggie может "разбудить" Homer, если нужно</td></tr></table>
+
+    <div class="callout">Если пропал звук из одного динамика, а второй работает нормально — не нужно подозревать сразу весь аудиотракт. Проверяй именно тот усилитель, который отвечает за этот конкретный динамик: его питание, линию управления (I2C), и провода до самого динамика.</div>
+
+    <div class="fixbox"><div class="ft">Примеры из практики</div><div class="fix-item"><div class="fs">При звонке не слышно собеседника через верхний (ушной) динамик, но громкая связь работает нормально.</div><div class="fc"><b>Что проверить:</b> это разные усилители/каналы. Проверь именно цепь верхнего (ушного) динамика отдельно от Speaker Amp громкой связи.</div></div><div class="fix-item"><div class="fs">Микрофон не пишет звук одновременно в диктофоне и во время звонков.</div><div class="fc"><b>Что проверить:</b> питание и входные линии AIN на кодеке Caltra (<code>U3101</code>) — если пропали разом все микрофоны, вероятная причина именно в самом кодеке, а не в одном конкретном микрофоне.</div></div></div>
+    <div class="keybox"><div class="kt">Запомни эти названия</div><div class="kgroup"><div class="klabel">МИКРОСХЕМЫ</div><span class="pill">Caltra (U3101)</span><span class="pill">Speaker Amp (U3402 / U3301)</span><span class="pill">ARC driver (U3502)</span><span class="pill">Homer (U3601)</span><span class="pill">Maggie (U3602)</span></div><div class="kgroup"><div class="klabel">ЛИНИИ / СИГНАЛЫ</div><span class="pill">AIN1-7</span><span class="pill">VSNS</span><span class="pill">ISNS</span></div></div>
+`,
+  questions: [
+    { q:"Сколько усилителей для динамиков описано (без учёта ARC)?", opts:["Один","Два (юг и север)","Три","Четыре"], correct:1, why:"Speaker Amp 1 и Speaker Amp 2." },
+    { q:"Mikeybus — это:", opts:["Шина I2C для датчиков","Цифровая аудио-шина к Lightning-разъёму","Интерфейс NAND","Шина дисплея"], correct:1, why:"Для проводных Lightning-наушников через Tristar." },
+    { q:"ARC driver управляет:", opts:["Камерой","Соленоидом/актуатором","SIM-лотком","Подсветкой"], correct:1, why:"Не обычный динамик, а актуатор." },
+    { q:"VSNS/ISNS на усилителях динамиков нужны для:", opts:["Обратной связи по напряжению/току для защиты и контроля","Зарядки батареи","Детекта SIM","Термозащиты процессора"], correct:0, why:"Контроль хода диффузора и температуры." },
+    { q:"Homer + Maggie в аудиотракте нужны, чтобы:", opts:["Заменить кодек","Распределять цифровые аудиопотоки между AP, кодеком, усилителями, ARC","Заряжать батарею","Управлять камерой"], correct:1, why:"Маршрутизация I2S/SPI." },
+    { q:"Пропал звук из одного динамика — с чего начать?", opts:["Сразу менять SoC","Проверить конкретно тот усилитель динамика","Менять батарею","Менять NAND"], correct:1, why:"Локализуй проблему до конкретного усилителя." }
+  ]
+},
+
+{
+  id: 8,
+  title: "Дисплей и подсветка",
+  lecture: `
+    <p>Экран — это не одна деталь, а сразу несколько: сама матрица (то, что показывает картинку), подсветка (то, что эту картинку освещает изнутри) и тачскрин (то, что чувствует прикосновения). У каждой части — свой собственный чип управления.</p>
+
+    <h2>Chestnut — питание самой матрицы (U3703)</h2>
+    <p>Матрице экрана нужны особые, довольно точные напряжения — не такие, как обычная цифровая логика. Chestnut как раз их и формирует, в том числе с помощью "зарядового насоса" — схемы, которая может получать напряжение даже выше, чем то, что подаётся на её вход.</p>
+
+    <div class="flow-block"><div class="flow-title">Аналоговое питание матрицы</div><div class="flow"><div class="flow-node"><div class="t">PMU</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">Chestnut</div><div class="s">U3703, I2C</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">Зарядовый насос</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.30s;"></div></div><div class="flow-node"><div class="t">LCM</div><div class="s">матрица</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+
+    <h3>Ключевые ножки Chestnut (U3703, TPS65730A0PYFF)</h3><div class="pin-legend"><span class="pindir pindir-in">IN</span> сигнал заходит в чип &nbsp; <span class="pindir pindir-out">OUT</span> сигнал выходит из чипа &nbsp; <span class="pindir pindir-bi">BI</span> в обе стороны &nbsp; <span class="pindir pindir-pwr">PWR</span> питание</div><table><tr><th>Ножка</th><th>Направление</th><th>Что делает</th></tr><tr><td><code>VIN</code></td><td><span class="pindir pindir-pwr">PWR</span></td><td>основное входное питание чипа</td></tr><tr><td><code>SW</code></td><td><span class="pindir pindir-out">OUT</span></td><td>переключающий узел встроенного преобразователя</td></tr><tr><td><code>CPUMP</code></td><td><span class="pindir pindir-out">OUT</span></td><td>выход зарядового насоса — им получают напряжение выше входного</td></tr><tr><td><code>LCMBST</code></td><td><span class="pindir pindir-out">OUT</span></td><td>повышенное напряжение конкретно для дисплейной матрицы</td></tr><tr><td><code>VNEG / VNEG(SUB)</code></td><td><span class="pindir pindir-out">OUT</span></td><td>отрицательное напряжение — матрице экрана нужно и такое тоже</td></tr><tr><td><code>HVLDO1 / HVLDO2 / HVLDO3</code></td><td><span class="pindir pindir-out">OUT</span></td><td>три отдельных высоковольтных линейных стабилизатора</td></tr><tr><td><code>RESET*</code></td><td><span class="pindir pindir-in">IN</span></td><td>сброс чипа</td></tr><tr><td><code>LCM_EN</code></td><td><span class="pindir pindir-in">IN</span></td><td>включение всей дисплейной части одним сигналом</td></tr><tr><td><code>SDA / SCL</code></td><td><span class="pindir pindir-bi">BI</span></td><td>шина I2C для настройки чипа</td></tr></table>
+<h2>Подсветка (U3701) — отдельный чип на 6 светодиодов</h2>
+    <p>Это отдельная микросхема, никак напрямую не связанная с Chestnut. Она управляет двумя цепочками светодиодов подсветки. Команды на неё приходят не по обычным шинам (I2C или MIPI), а по особому двухпроводному интерфейсу под названием DWI, который используется именно для яркости подсветки.</p>
+
+    <div class="flow-block"><div class="flow-title">Подсветка</div><div class="flow"><div class="flow-node"><div class="t">PMU</div><div class="s">DWI</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">U3701</div><div class="s">LM3539A1</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">LED-строки (2 шт.)</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+
+    <h3>Ключевые ножки Драйвер подсветки (U3701, LM3539A1)</h3><div class="pin-legend"><span class="pindir pindir-in">IN</span> сигнал заходит в чип &nbsp; <span class="pindir pindir-out">OUT</span> сигнал выходит из чипа &nbsp; <span class="pindir pindir-bi">BI</span> в обе стороны &nbsp; <span class="pindir pindir-pwr">PWR</span> питание</div><table><tr><th>Ножка</th><th>Направление</th><th>Что делает</th></tr><tr><td><code>VIO/HWEN</code></td><td><span class="pindir pindir-in">IN</span></td><td>аппаратное включение чипа</td></tr><tr><td><code>SW1 / SW2_1 / SW2_2</code></td><td><span class="pindir pindir-out">OUT</span></td><td>два переключающих узла — по одному на каждую из двух цепочек светодиодов</td></tr><tr><td><code>SCK / SDI</code></td><td><span class="pindir pindir-in">IN</span></td><td>двухпроводная шина DWI — по ней приходят команды яркости</td></tr><tr><td><code>SDA / SCL</code></td><td><span class="pindir pindir-bi">BI</span></td><td>резервная шина I2C для настройки чипа</td></tr><tr><td><code>LED1 / LED2</code></td><td><span class="pindir pindir-out">OUT</span></td><td>выходы непосредственно на цепочки светодиодов подсветки</td></tr><tr><td><code>TRIG</code></td><td><span class="pindir pindir-in">IN</span></td><td>внешний триггер для синхронизации яркости с чем-то ещё (например, со вспышкой камеры)</td></tr><tr><td><code>INHIBIT</code></td><td><span class="pindir pindir-in">IN</span></td><td>аварийное отключение подсветки</td></tr></table>
+<h2>Высокое напряжение для тачскрина (U3702)</h2>
+    <p>Отдельная маленькая деталь поднимает напряжение почти до 18 вольт — оно нужно не самой матрице экрана, а именно аналоговой части тачскрина, чтобы он мог точно чувствовать прикосновения пальца.</p>
+
+    <h2>Тачскрин: Mesa и Mamba</h2>
+    <p>За само распознавание касаний отвечают два чипа на гибком шлейфе экрана: Mesa (аналоговая часть, которая напрямую "слушает" стекло) и Mamba (контроллер, который обрабатывает эти данные и передаёт их процессору по SPI).</p>
+
+    <div class="flow-block"><div class="flow-title">Тачскрин</div><div class="flow"><div class="flow-node"><div class="t">AP</div><div class="s">SPI</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">Mamba/Mesa</div><div class="s">J3801</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">Тачскрин</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+
+    <div class="callout">Если экран включается и видно изображение (даже тускло, под фонариком), но подсветка совсем не горит — сначала проверяй именно чип подсветки U3701, а не Chestnut. Chestnut отвечает за саму картинку, а не за яркость.</div>
+
+    <div class="fixbox"><div class="ft">Примеры из практики</div><div class="fix-item"><div class="fs">Экран показывает картинку нормально, но подсветка совсем не включается.</div><div class="fc"><b>Что проверить:</b> драйвер подсветки <code>U3701</code> и катушку рядом с ним — частая находка после залития жидкостью: пробитая катушка или сам драйвер.</div></div><div class="fix-item"><div class="fs">Тачскрин не реагирует на прикосновения, хотя изображение на экране в порядке.</div><div class="fc"><b>Что проверить:</b> разъём <code>J3801</code> (Mesa/Mamba) на окисление контактов — при попадании влаги эта зона часто страдает первой.</div></div></div>
+    <div class="keybox"><div class="kt">Запомни эти названия</div><div class="kgroup"><div class="klabel">МИКРОСХЕМЫ</div><span class="pill">Chestnut (U3703)</span><span class="pill">U3701</span><span class="pill">Mesa/Mamba</span></div><div class="kgroup"><div class="klabel">ЛИНИИ / СИГНАЛЫ</div><span class="pill">DWI</span><span class="pill">MIPI_AP_TO_LCM</span></div></div>
+`,
+  questions: [
+    { q:"Chestnut в этой схеме отвечает за:", opts:["Тачскрин","Аналоговые напряжения для матрицы дисплея (LCM)","Зарядку батареи","Wi-Fi"], correct:1, why:"Дисплейный PMU с зарядовым насосом." },
+    { q:"Подсветка дисплея управляется по какому интерфейсу?", opts:["MIPI","DWI (двухпроводная шина)","USB","PCIe"], correct:1, why:"Display Word Interface." },
+    { q:"Mesa/Mamba относятся к:", opts:["Аудиотракту","Сенсору отпечатка пальца","Тачскрину","Камере"], correct:2, why:"Сенсорный контроллер + аналоговый фронтенд." },
+    { q:"Mojave Mesa Boost нужен, чтобы:", opts:["Зарядить батарею","Поднять напряжение (~16-18В) для фронтенда тачскрина","Подсветить клавиатуру","Запитать NAND"], correct:1, why:"Высоковольтный boost под touch-аналог." },
+    { q:"Дисплей подключён к SoC дифпарами какой шины?", opts:["MIPI","SATA","HDMI","PCIe"], correct:0, why:"MIPI CLK/DATA0/DATA1." },
+    { q:"Экран есть, подсветка не горит — какую микросхему смотреть в первую очередь?", opts:["Chestnut (дисплейный PMU)","LM3539A1 (драйвер подсветки)","NAND","Tigris"], correct:1, why:"Именно драйвер подсветки, не PMU дисплея." }
+  ]
+},
+
+{
+  id: 9,
+  title: "Сенсоры и AOP",
+  lecture: `
+    <p>В телефоне много маленьких датчиков — они меряют движение, направление, давление воздуха, освещённость. Разберём, что за что отвечает и как они все связаны с процессором.</p>
+
+    <h2>Три главных датчика — под кодовыми именами</h2>
+    <p>В документации у датчиков есть внутренние кодовые названия (это обычная практика при разработке — так удобнее в переписке между инженерами):</p>
+    <ul>
+      <li><b>Carbon</b> — это акселерометр и гироскоп вместе (чувствует ускорение и вращение телефона). Причём таких чипов на плате два — один основной, второй "нижний", в другом месте платы.</li>
+      <li><b>Magnesium</b> — это компас (по-научному — магнитометр, чувствует магнитное поле Земли).</li>
+      <li><b>Phosphorus</b> — это барометр (чувствует атмосферное давление, по нему можно прикинуть высоту над уровнем моря).</li>
+    </ul>
+
+    <h2>Все датчики говорят с AOP, а не напрямую с процессором</h2>
+    <p>Вспомни AOP из темы про процессор — это маленький "всегда включённый" помощник. Именно он, а не основной процессор, постоянно опрашивает эти датчики движения. Все три датчика физически сидят на одной общей линии SPI (общие провода передачи данных), а различает их AOP по отдельной линии выбора для каждого — <code>CS_L</code> (проще говоря, "эй, я обращаюсь именно к тебе").</p>
+
+    <div class="flow-block"><div class="flow-title">Датчики движения → AOP</div><div class="flow"><div class="flow-node"><div class="t">AOP</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">SPI</div><div class="s">общий MOSI/MISO/SCLK</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">Carbon / bottom IMU / Magnesium / Phosphorus</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+
+    <h3>Ключевые ножки IMU (Carbon) (MPU-6900)</h3><div class="pin-legend"><span class="pindir pindir-in">IN</span> сигнал заходит в чип &nbsp; <span class="pindir pindir-out">OUT</span> сигнал выходит из чипа &nbsp; <span class="pindir pindir-bi">BI</span> в обе стороны &nbsp; <span class="pindir pindir-pwr">PWR</span> питание</div><table><tr><th>Ножка</th><th>Направление</th><th>Что делает</th></tr><tr><td><code>VDD / VDDIO</code></td><td><span class="pindir pindir-pwr">PWR</span></td><td>питание самого датчика и питание его логического интерфейса</td></tr><tr><td><code>SPC</code></td><td><span class="pindir pindir-in">IN</span></td><td>тактовая линия SPI (аналог SCLK)</td></tr><tr><td><code>SDI / SDO</code></td><td><span class="pindir pindir-bi">BI</span></td><td>линии данных SPI — вход и выход</td></tr><tr><td><code>CS*</code></td><td><span class="pindir pindir-in">IN</span></td><td>выбор именно этого чипа на общей SPI-шине</td></tr><tr><td><code>INT</code></td><td><span class="pindir pindir-out">OUT</span></td><td>прерывание — датчик сам сообщает AOP о новых данных, не дожидаясь опроса</td></tr><tr><td><code>FSYNC</code></td><td><span class="pindir pindir-in">IN</span></td><td>синхронизация с другим источником данных (например, с камерой)</td></tr><tr><td><code>REGOUT</code></td><td><span class="pindir pindir-out">OUT</span></td><td>выход внутреннего стабилизатора датчика</td></tr></table><h3>Ключевые ножки Компас (Magnesium) (HSCDTD601A-19A)</h3><div class="pin-legend"><span class="pindir pindir-in">IN</span> сигнал заходит в чип &nbsp; <span class="pindir pindir-out">OUT</span> сигнал выходит из чипа &nbsp; <span class="pindir pindir-bi">BI</span> в обе стороны &nbsp; <span class="pindir pindir-pwr">PWR</span> питание</div><table><tr><th>Ножка</th><th>Направление</th><th>Что делает</th></tr><tr><td><code>VDD / VSS</code></td><td><span class="pindir pindir-pwr">PWR</span></td><td>питание и земля датчика</td></tr><tr><td><code>SCL/SCK</code></td><td><span class="pindir pindir-in">IN</span></td><td>тактовая линия</td></tr><tr><td><code>SDA/SDI</code></td><td><span class="pindir pindir-bi">BI</span></td><td>линия данных</td></tr><tr><td><code>SDO</code></td><td><span class="pindir pindir-out">OUT</span></td><td>отдельный выход данных (в SPI-режиме)</td></tr><tr><td><code>CSB</code></td><td><span class="pindir pindir-in">IN</span></td><td>выбор чипа на шине</td></tr><tr><td><code>DRDY</code></td><td><span class="pindir pindir-out">OUT</span></td><td>"данные готовы" — сигнал, что можно забирать новое измерение</td></tr><tr><td><code>RST*</code></td><td><span class="pindir pindir-in">IN</span></td><td>сброс датчика</td></tr></table>
+<h2>Датчик приближения и освещённости</h2>
+    <p>Отдельно есть датчик, который определяет, когда телефон подносят к уху (чтобы выключить экран во время звонка), и датчик освещённости (для автояркости). Они общаются через свой отдельный интерфейс под названием Convoy.</p>
+
+    <div class="flow-block"><div class="flow-title">Приближение и освещённость</div><div class="flow"><div class="flow-node"><div class="t">Convoy сенсор</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">PDM_ADARE</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">AOP</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+
+    <div class="fixbox"><div class="ft">Примеры из практики</div><div class="fix-item"><div class="fs">Экран не гаснет во время разговора, когда телефон подносят к уху.</div><div class="fc"><b>Что проверить:</b> датчик приближения и интерфейс Convoy. Часто причина в загрязнении или повреждении самого датчика на переднем шлейфе (Forehead flex).</div></div><div class="fix-item"><div class="fs">Компас показывает неправильное направление, и калибровка не помогает.</div><div class="fc"><b>Что проверить:</b> сам чип компаса (Magnesium) и его питание/пайку. Если чип частично неисправен, калибровка симптом не уберёт.</div></div></div>
+    <div class="keybox"><div class="kt">Запомни эти названия</div><div class="kgroup"><div class="klabel">МИКРОСХЕМЫ</div><span class="pill">Carbon</span><span class="pill">Magnesium</span><span class="pill">Phosphorus</span></div><div class="kgroup"><div class="klabel">ЛИНИИ / СИГНАЛЫ</div><span class="pill">SPI</span><span class="pill">CS_L</span></div></div>
+`,
+  questions: [
+    { q:"AOP означает:", opts:["Audio Output Processor","Сопроцессор 'always-on' для датчиков","Название дисплея","Название NAND"], correct:1, why:"Постоянно активный сопроцессор датчиков." },
+    { q:"Magnesium — это:", opts:["Акселерометр/гироскоп","Компас (магнитометр)","Барометр","Датчик приближения"], correct:1, why:"3-осевой магнитометр." },
+    { q:"Phosphorus — это:", opts:["Барометр","Гироскоп","Компас","Датчик освещённости"], correct:0, why:"Датчик давления Bosch BMP284AA." },
+    { q:"Почему на плате два акселерометра/гироскопа?", opts:["Ошибка документации","Две физически разнесённые IMU-микросхемы для разных задач/мест на плате","Один для левой, один для правой руки","Для увеличения громкости"], correct:1, why:"Основной и 'нижний' IMU." },
+    { q:"IMU/компас/барометр подключены к AOP преимущественно по:", opts:["Общему SPI с индивидуальными CS_L","USB","MIPI","PCIe"], correct:0, why:"Общая шина, разные chip-select." },
+    { q:"'New Hampshire' в этой схеме — это скорее всего:", opts:["Название процессора","Отдельный модуль (флекс) с фронтальной камерой/сенсорами","Название NAND","Название динамика"], correct:1, why:"Отдельный модуль со своим MIPI и питанием." }
+  ]
+},
+
+{
+  id: 10,
+  title: "Wi-Fi/BT и NFC",
+  lecture: `
+    <p>Wi-Fi, Bluetooth и NFC (бесконтактные платежи) — три разные беспроводные технологии, но некоторые из них живут в одной микросхеме.</p>
+
+    <h2>Wi-Fi и Bluetooth — это одна и та же микросхема</h2>
+    <p>Многие думают, что Wi-Fi и Bluetooth — это разные чипы. На самом деле здесь используется один комбинированный модуль (модель <code>LBEE5W11GJ-943</code>), который умеет и то, и другое одновременно. Wi-Fi-данные (интернет) идут в процессор по быстрой линии PCIe. Bluetooth-данные (например, для беспроводной гарнитуры) идут по более простой линии UART, а сам звук Bluetooth-звонка — по отдельной линии I2S.</p>
+
+    <div class="flow-block"><div class="flow-title">Wi-Fi данные</div><div class="flow"><div class="flow-node"><div class="t">SoC AP</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">PCIe</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">Wi-Fi/BT модуль</div><div class="s">LBEE5W11GJ</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+    <div class="flow-block"><div class="flow-title">Bluetooth аудио</div><div class="flow"><div class="flow-node"><div class="t">Wi-Fi/BT модуль</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">UART / I2S</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">BT-аудио/данные</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+
+    <h3>Ключевые ножки Wi-Fi/BT модуль (LBEE5W11GJ-943)</h3><div class="pin-legend"><span class="pindir pindir-in">IN</span> сигнал заходит в чип &nbsp; <span class="pindir pindir-out">OUT</span> сигнал выходит из чипа &nbsp; <span class="pindir pindir-bi">BI</span> в обе стороны &nbsp; <span class="pindir pindir-pwr">PWR</span> питание</div><table><tr><th>Ножка</th><th>Направление</th><th>Что делает</th></tr><tr><td><code>WL_REG_ON / BT_REG_ON</code></td><td><span class="pindir pindir-in">IN</span></td><td>отдельное включение Wi-Fi-части и Bluetooth-части модуля</td></tr><tr><td><code>PCIE_RDP/RDN, PCIE_TDP/TDN</code></td><td><span class="pindir pindir-bi">BI</span></td><td>быстрые дифференциальные линии данных PCIe (приём и передача)</td></tr><tr><td><code>PCIE_REFCLK_P/N</code></td><td><span class="pindir pindir-in">IN</span></td><td>опорная частота для PCIe</td></tr><tr><td><code>PCIE_CLKREQ* / PCIE_PERST*</code></td><td><span class="pindir pindir-bi">BI</span></td><td>запрос тактовой частоты и сброс PCIe-связи</td></tr><tr><td><code>BT_UART_TXD / BT_UART_RXD</code></td><td><span class="pindir pindir-bi">BI</span></td><td>последовательный канал для Bluetooth-команд</td></tr><tr><td><code>BT_PCM_CLK/SYNC/IN/OUT</code></td><td><span class="pindir pindir-bi">BI</span></td><td>отдельная шина именно для звука Bluetooth (голосовые вызовы, гарнитуры)</td></tr><tr><td><code>WL_HOST_WAKE / BT_HOST_WAKE</code></td><td><span class="pindir pindir-out">OUT</span></td><td>модуль "будит" процессор, если пришли важные данные, пока тот спал</td></tr><tr><td><code>WL_DEV_WAKE / BT_DEV_WAKE</code></td><td><span class="pindir pindir-in">IN</span></td><td>обратное: процессор будит сам модуль</td></tr><tr><td><code>5G_ANT_CORE0/1, 2G_ANT_CORE0/1</code></td><td><span class="pindir pindir-bi">BI</span></td><td>антенные выводы на диапазоны 2.4 и 5 ГГц</td></tr></table>
+<h2>NFC — для бесконтактной оплаты</h2>
+    <p>Это уже совсем другая, отдельная микросхема — контроллер NFC. Он умеет включать и выключать своё магнитное поле (для этого есть отдельный маленький "бустер", повышающий напряжение до 5 вольт) — именно этим полем телефон "общается" с терминалом оплаты, когда ты прикладываешь его к кассе.</p>
+
+    <div class="flow-block"><div class="flow-title">NFC / Apple Pay</div><div class="flow"><div class="flow-node"><div class="t">NFC-контроллер</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">SWPMX_RF</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">SE2 / SIM</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+
+    <h2>Безопасное хранилище платёжных данных (SE2)</h2>
+    <p>Отдельный маленький чип SE2 хранит зашифрованные данные банковских карт для Apple Pay. Это сделано специально отдельно от основной памяти телефона — для дополнительной защиты, если сама операционная система вдруг будет скомпрометирована.</p>
+
+    <div class="fixbox"><div class="ft">Примеры из практики</div><div class="fix-item"><div class="fs">Wi-Fi вообще не находит сети, хотя роутер рядом и другие устройства ловят его нормально.</div><div class="fc"><b>Что проверить:</b> Wi-Fi/BT модуль (<code>LBEE5W11GJ</code>) и его антенные согласующие цепи. Обрыв в антенном тракте даёт именно 'не видит сети', а не 'подключается медленно'.</div></div><div class="fix-item"><div class="fs">Apple Pay перестал работать, терминал оплаты видит телефон только иногда, с нескольких попыток.</div><div class="fc"><b>Что проверить:</b> NFC-антенну и её согласование, а также питание чипа SE2. Секьюрный чип может быть исправен, а вот антенна или бустер поля — повреждены.</div></div></div>
+    <div class="keybox"><div class="kt">Запомни эти названия</div><div class="kgroup"><div class="klabel">МИКРОСХЕМЫ</div><span class="pill">Wi-Fi/BT модуль (LBEE5W11GJ)</span><span class="pill">NFC-контроллер</span><span class="pill">SE2</span></div><div class="kgroup"><div class="klabel">ЛИНИИ / СИГНАЛЫ</div><span class="pill">PCIe</span><span class="pill">UART</span><span class="pill">I2S</span></div></div>
+`,
+  questions: [
+    { q:"Wi-Fi и Bluetooth реализованы:", opts:["Двумя отдельными чипами","Одним комбо-модулем","Внутри SoC","Внутри модема"], correct:1, why:"LBEE5W11GJ-943 — комбо-чип." },
+    { q:"Wi-Fi-данные к AP идут преимущественно по:", opts:["I2C","PCIe","UART","MIPI"], correct:1, why:"PCIe-интерфейс для Wi-Fi." },
+    { q:"Bluetooth-аудио идёт по какой шине?", opts:["I2S","SPI","PCIe","MIPI"], correct:0, why:"Отдельная I2S-шина для BT-аудио." },
+    { q:"'Stockholm' в этой схеме — кодовое имя:", opts:["Дисплейного модуля","NFC-подсистемы","Аудиокодека","Камеры"], correct:1, why:"NFC/Apple Pay блок." },
+    { q:"SE2 (Secure Element) нужен для:", opts:["Увеличения громкости","Безопасного хранения платёжных данных Apple Pay","Зарядки батареи","Увеличения дальности Wi-Fi"], correct:1, why:"Защищённое хранилище для платежей." },
+    { q:"Load switch NFCSW_RF физически:", opts:["Полностью отключает питание NFC-блока, когда он не нужен","Регулирует яркость дисплея","Переключает антенны Wi-Fi","Заряжает аккумулятор"], correct:0, why:"Энергосбережение через отключение питания блока." }
+  ]
+},
+
+{
+  id: 11,
+  title: "Baseband PMU и модем MDM9645",
+  lecture: `
+    <p>Теперь переходим к радиомодулю — отдельной части платы, которая отвечает за звонки и мобильный интернет. Начнём с самого модема и его отдельного источника питания.</p>
+
+    <h2>Модем — это отдельный "маленький компьютер" внутри телефона</h2>
+    <p>Основная микросхема радиомодуля называется <code>MDM9645</code> (это чип производства Qualcomm). По сути это отдельный процессор, специально заточенный под обработку сотовой связи — со своей собственной памятью и своей логикой, почти независимой от главного процессора телефона.</p>
+
+    <h2>У модема свой собственный PMU</h2>
+    <p>Поскольку модем — почти отдельный компьютер, ему тоже нужен свой собственный чип питания, отдельно от главного PMU основной платы. Этот отдельный чип называется <code>PMD9645</code>, и он делает точно то же самое, что и обычный PMU — "нарезает" одно входное напряжение на множество линий под разные внутренние части модема.</p>
+
+    <div class="flow-block"><div class="flow-title">Питание модема</div><div class="flow"><div class="flow-node"><div class="t">AP</div><div class="s">SPMI</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">Baseband PMU</div><div class="s">PMD9645</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">VDD_S1-5 / LDO1-19</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.30s;"></div></div><div class="flow-node"><div class="t">Модем</div><div class="s">MDM9645</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+
+    <h3>Ключевые ножки Baseband PMU (PMD9645)</h3><div class="pin-legend"><span class="pindir pindir-in">IN</span> сигнал заходит в чип &nbsp; <span class="pindir pindir-out">OUT</span> сигнал выходит из чипа &nbsp; <span class="pindir pindir-bi">BI</span> в обе стороны &nbsp; <span class="pindir pindir-pwr">PWR</span> питание</div><table><tr><th>Ножка</th><th>Направление</th><th>Что делает</th></tr><tr><td><code>PON_1 / PON_RST*</code></td><td><span class="pindir pindir-out">OUT</span></td><td>включение модема и его сброс</td></tr><tr><td><code>RESIN*</code></td><td><span class="pindir pindir-in">IN</span></td><td>внешний сигнал сброса, приходящий в PMU от основного процессора</td></tr><tr><td><code>PS_HOLD</code></td><td><span class="pindir pindir-in">IN</span></td><td>модемная часть "держит" эту линию, чтобы оставаться включённой</td></tr><tr><td><code>SPMI_CLK / SPMI_DATA</code></td><td><span class="pindir pindir-bi">BI</span></td><td>шина SPMI — по ней процессор управляет этим отдельным PMU радиомодуля</td></tr><tr><td><code>BAT_ID_THERM</code></td><td><span class="pindir pindir-in">IN</span></td><td>измерение температуры в зоне модема</td></tr><tr><td><code>OPT_1 / OPT_2</code></td><td><span class="pindir pindir-in">IN</span></td><td>настроечные (опциональные) входы конфигурации чипа</td></tr></table>
+<h2>ET-модулятор — экономия энергии на передаче</h2>
+    <p>Когда телефон передаёт сигнал в сеть (например, во время звонка), самый прожорливый элемент — это усилитель мощности передатчика (PA, разберём его отдельно позже). Специальная микросхема QPOET подстраивает напряжение питания этого усилителя буквально "на лету", в такт передаваемому сигналу — если сигнал слабее, напряжение чуть снижается, экономя энергию и уменьшая нагрев.</p>
+
+    <div class="flow-block"><div class="flow-title">Envelope Tracking</div><div class="flow"><div class="flow-node"><div class="t">Модем</div><div class="s">RFFE2</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">QPOET</div><div class="s">ET-модулятор</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">Питание PA</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+
+    <div class="callout">Если модем вообще никак не реагирует (нет сети, нет ответа на диагностические команды) — начинай не с самого модема, а с его отдельного источника питания (PMD9645) и линий сброса/включения к нему.</div>
+
+    <div class="fixbox"><div class="ft">Примеры из практики</div><div class="fix-item"><div class="fs">Телефон вообще не видит сеть, статус 'Нет сети' постоянно, при этом SIM-карта точно рабочая.</div><div class="fc"><b>Что проверить:</b> питание модема от Baseband PMU (<code>PMD9645</code>). Если модем не стартует вообще, статус сети будет именно таким наглухо, а не 'слабый сигнал'.</div></div><div class="fix-item"><div class="fs">Телефон заметно греется в зоне радиомодуля при попытке позвонить, хотя в режиме ожидания всё нормально.</div><div class="fc"><b>Что проверить:</b> ET-модулятор (QPOET). Усилитель мощности может работать некорректно и перегреваться из-за неправильного питания от него.</div></div></div>
+    <div class="keybox"><div class="kt">Запомни эти названия</div><div class="kgroup"><div class="klabel">МИКРОСХЕМЫ</div><span class="pill">MDM9645 (модем)</span><span class="pill">PMD9645 (Baseband PMU)</span><span class="pill">QPOET</span></div><div class="kgroup"><div class="klabel">ЛИНИИ / СИГНАЛЫ</div><span class="pill">SPMI</span></div></div>
+`,
+  questions: [
+    { q:"Модем в этой схеме — какая микросхема?", opts:["MDM9645 (Qualcomm)","A10 (Apple)","WTR3925","SKY77363"], correct:0, why:"Основной baseband-чип." },
+    { q:"Питание модема формирует:", opts:["Обычный конденсатор","Отдельный Baseband PMU (PMD9645)","NAND-контроллер","Аудиокодек"], correct:1, why:"Свой отдельный PMU только для радио." },
+    { q:"Baseband PMU управляется от AP по шине:", opts:["USB","SPMI","HDMI","PCIe"], correct:1, why:"SPMI — системная шина управления питанием." },
+    { q:"ET-модулятор (QPOET) нужен, чтобы:", opts:["Отслеживать заряд батареи","Динамически менять питание PA вслед за сигналом (экономия/нагрев)","Переключать SIM","Управлять дисплеем"], correct:1, why:"Envelope tracking для эффективности PA." },
+    { q:"Резисторная лесенка на радиоплате нужна для:", opts:["Громкости","Определения аппаратной ревизии радиомодуля","Яркости","Выбора оператора"], correct:1, why:"Аналог BOARD_ID/REV, но для радио." },
+    { q:"Модем совсем не отвечает — что проверить в первую очередь?", opts:["Питание от Baseband PMU и reset/PON линии","Яркость подсветки","NFC","Компас"], correct:0, why:"Без питания и правильного reset модем не стартует." }
+  ]
+},
+
+{
+  id: 12,
+  title: "Трансиверы: TX/PRX/DRX",
+  lecture: `
+    <p>Внутри радиомодуля есть ещё два отдельных чипа — трансиверы. Их задача — превращать цифровой сигнал от модема в настоящий радиосигнал (и обратно). Разберём, зачем их два и как модем ими управляет.</p>
+
+    <h2>Зачем два трансивера</h2>
+    <p>Один трансивер, <code>WTR3925</code>, — основной, он покрывает большинство используемых частотных диапазонов и заодно принимает сигнал GPS/GNSS. Второй, <code>WTR4905</code>, — дополнительный, он нужен для некоторых дополнительных диапазонов и для технологии одновременного приёма с нескольких частот сразу (это называется агрегация несущих, и позволяет получать более высокую скорость интернета).</p>
+
+    <p>Перед тем как GPS-сигнал попадает на основной трансивер, он проходит через отдельный маленький усилитель — сигнал со спутников очень слабый (спутник далеко), и без предварительного усиления трансивер его толком не различит.</p>
+
+    <h3>Ключевые ножки GPS-усилитель (GLNA_RF, SKY65766-13)</h3><div class="pin-legend"><span class="pindir pindir-in">IN</span> сигнал заходит в чип &nbsp; <span class="pindir pindir-out">OUT</span> сигнал выходит из чипа &nbsp; <span class="pindir pindir-bi">BI</span> в обе стороны &nbsp; <span class="pindir pindir-pwr">PWR</span> питание</div><table><tr><th>Вывод</th><th>Направление</th><th>Что делает</th></tr><tr><td><code>RFIN</code></td><td><span class="pindir pindir-in">IN</span></td><td>сюда заходит слабый сигнал прямо с GPS-антенны</td></tr><tr><td><code>RFOUT</code></td><td><span class="pindir pindir-out">OUT</span></td><td>усиленный сигнал уходит дальше, к трансиверу (на вход GNSS основного трансивера XCVR0)</td></tr><tr><td><code>LNA_EN</code></td><td><span class="pindir pindir-in">IN</span></td><td>включение самого усилителя — если сигнала GPS вообще нет, стоит проверить именно эту линию</td></tr></table>
+
+    <h2>Приём: основной и "запасной" (диверсити)</h2>
+    <p>У каждого трансивера не один, а два входа для приёма сигнала: PRX — это основной приёмный тракт, а DRX — это второй, "диверсити" приёмный тракт (обычно подключён к отдельной антенне в другой части телефона). Смысл в том, что если сигнал на основную антенну ослаблен (например, рука закрывает её), сигнал со второй антенны может быть чище — и трансивер может использовать оба одновременно для более надёжной связи.</p>
+
+    <div class="flow-block"><div class="flow-title">Основной трансивер</div><div class="flow"><div class="flow-node"><div class="t">Модем</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">XCVR0_RF</div><div class="s">WTR3925</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">PRX / DRX / TX порты</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+    <div class="flow-block"><div class="flow-title">Дополнительный трансивер</div><div class="flow"><div class="flow-node"><div class="t">Модем</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">XCVR1_RF</div><div class="s">WTR4905</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">PRX / DRX / TX порты</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+
+    <h2>Кто чем управляет — шины RFFE</h2>
+    <p>Все чипы вокруг трансиверов (усилители, фильтры, антенные переключатели) не имеют своих отдельных проводов управления к модему — вместо этого используется несколько общих шин под названием RFFE, и у каждой шины есть своя "зона ответственности": одна отвечает за усилители мощности, другая — за диверсити-модули, третья — за антенный тюнер, и так далее.</p>
+
+    <div class="flow-block"><div class="flow-title">Управление ВЧ-периферией</div><div class="flow"><div class="flow-node"><div class="t">Модем</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">RFFE1-7</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">PA / LNA / тюнер / diversity</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+
+    <div class="callout">Если слабый приём именно на "запасной" (диверсити) антенне, а на основной приём в порядке — не нужно перепроверять весь тракт целиком. Иди сразу в DRX-цепь и связанные с ней детали (усилитель и переключатель именно этой антенны).</div>
+
+    <div class="fixbox"><div class="ft">Примеры из практики</div><div class="fix-item"><div class="fs">Связь есть, но очень слабая, звонки постоянно обрываются, даже когда рядом другие телефоны ловят нормально.</div><div class="fc"><b>Что проверить:</b> основной трансивер WTR3925 и его линии RFFE. Деградация приёма часто начинается именно здесь, а не в самой антенне.</div></div><div class="fix-item"><div class="fs">LTE подключается, но скорость интернета заметно ниже, чем у других телефонов в том же месте.</div><div class="fc"><b>Что проверить:</b> дополнительный трансивер WTR4905 — без него не работает агрегация нескольких диапазонов, и скорость падает даже при нормальном базовом сигнале.</div></div></div>
+    <div class="keybox"><div class="kt">Запомни эти названия</div><div class="kgroup"><div class="klabel">МИКРОСХЕМЫ</div><span class="pill">WTR3925 (XCVR0)</span><span class="pill">WTR4905 (XCVR1)</span></div><div class="kgroup"><div class="klabel">ЛИНИИ / СИГНАЛЫ</div><span class="pill">PRX</span><span class="pill">DRX</span><span class="pill">RFFE1-7</span></div></div>
+`,
+  questions: [
+    { q:"Сколько ВЧ-трансиверов используется в радиомодуле?", opts:["Один","Два (WTR3925 и WTR4905)","Три","Четыре"], correct:1, why:"Основной и дополнительный трансивер." },
+    { q:"PRX и DRX означают:", opts:["Два типа передатчика","Основной приём (PRX) и диверсити-приём (DRX)","Два формата аудио","Два типа SIM"], correct:1, why:"Второй приёмный тракт для качества связи." },
+    { q:"RFFE — это:", opts:["Шина управления ВЧ-периферией","Аудио-шина","Шина USB","Шина NAND"], correct:0, why:"RF Front-End control interface." },
+    { q:"Кто использует шину RFFE6?", opts:["Компас","Усилители мощности (2G, MLB, MB/HB PA)","Дисплей","NAND"], correct:1, why:"Согласно таблице использования RFFE в схеме." },
+    { q:"Диверсити-приём (DRX) физически нужен, чтобы:", opts:["Заряжать батарею быстрее","Принимать сигнал со второй антенны параллельно с основной для качества связи","Увеличить громкость","Ускорить зарядку NFC"], correct:1, why:"Разнесённый приём." },
+    { q:"Слабый приём именно на диверсити-антенне — что смотреть?", opts:["DRX-цепь и связанный LNA/переключатель этой антенны","Аудиокодек","NAND","Подсветку"], correct:0, why:"Локализация проблемы по тракту." }
+  ]
+},
+
+{
+  id: 13,
+  title: "Усилители мощности и антенны",
+  lecture: `
+    <p>Последний шаг перед антенной — усилитель мощности (PA). Он делает слабый сигнал от трансивера достаточно мощным, чтобы долететь до вышки сотовой связи. Дальше сигнал проходит через несколько согласующих цепей и попадает в саму антенну.</p>
+
+    <h2>Разные усилители под разные диапазоны</h2>
+    <p>В телефоне не один универсальный усилитель мощности, а сразу несколько — каждый заточен под свою группу диапазонов: отдельный для старого 2G (называется GSM PA), отдельный для TDD-диапазонов LTE, отдельный для низких частот (LB PA), отдельный для средних-высоких (MBHB PA) и так далее. Если связь пропадает именно в одном конкретном диапазоне, а в остальных работает нормально — почти наверняка дело именно в том конкретном усилителе, который отвечает за этот диапазон, а не во всём радиотракте разом.</p>
+
+    <div class="flow-block"><div class="flow-title">Передача (TX)</div><div class="flow"><div class="flow-node"><div class="t">Трансивер TX</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">PA</div><div class="s">GSM/TDD/LB/MLB/MBHB</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">Диплексер/переключатель</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.30s;"></div></div><div class="flow-node"><div class="t">Антенна</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+
+    <h2>Согласование антенны в реальном времени</h2>
+    <p>Специальный небольшой чип-"купплер" постоянно измеряет, сколько мощности реально уходит в антенну, а сколько отражается обратно (это происходит, например, когда рука закрывает антенну и меняет её характеристики). По этим измерениям происходит автоматическая подстройка согласования — чтобы связь не портилась даже когда телефон держат "неправильно".</p>
+
+    <div class="flow-block"><div class="flow-title">Согласование антенны</div><div class="flow"><div class="flow-node"><div class="t">Антенна</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">Тюнер-купплер</div><div class="s">LATCP/UATCP</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">Модем</div><div class="s">обратная связь</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+
+    <h2>Диверсити-приём: свой набор усилителей и переключателей</h2>
+    <p>Для "запасной" антенны (диверсити, о которой говорили в прошлой теме) тоже есть свои отдельные малошумящие усилители — по одному под разные группы диапазонов. Специальный переключатель решает, какой из этих усилителей сейчас подключён к приёмнику, в зависимости от того, на какой частоте сейчас идёт связь.</p>
+
+    <div class="flow-block"><div class="flow-title">Диверсити-приём (RX)</div><div class="flow"><div class="flow-node"><div class="t">Антенна</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">Diversity LNA</div><div class="s">LBLN/MHBLN/MLBLN</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">DSM переключатель</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.30s;"></div></div><div class="flow-node"><div class="t">Трансивер DRX</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+
+    <div class="fixbox"><div class="ft">Примеры из практики</div><div class="fix-item"><div class="fs">Связь пропадает конкретно в помещениях со слабым покрытием, хотя другие телефоны рядом ловят нормально.</div><div class="fc"><b>Что проверить:</b> усилитель мощности (PA) для используемого сейчас диапазона и антенный переключатель. Слабая передача сильнее всего заметна именно на грани зоны покрытия.</div></div><div class="fix-item"><div class="fs">После ремонта (например, замены задней крышки или антенны) связь стала хуже, чем была раньше.</div><div class="fc"><b>Что проверить:</b> пайку антенных контактов и согласующие цепи (LATCP/UATCP). Если контакт антенны неплотный, согласование сбивается, и часть мощности уходит обратно в отражение вместо антенны.</div></div></div>
+    <div class="keybox"><div class="kt">Запомни эти названия</div><div class="kgroup"><div class="klabel">МИКРОСХЕМЫ</div><span class="pill">GSM PA</span><span class="pill">TDD PA</span><span class="pill">LB PA</span><span class="pill">MBHB PA</span></div><div class="kgroup"><div class="klabel">ЛИНИИ / СИГНАЛЫ</div><span class="pill">Diversity LNA</span><span class="pill">DSM</span></div></div>
+`,
+  questions: [
+    { q:"GSM PA (2G) в схеме — какая деталь?", opts:["SKY77363","SKY78100","AFEM-8065","HRPDAF025"], correct:0, why:"2G усилитель мощности." },
+    { q:"Антенный тюнер-купплер (LATCP/UATCP) нужен, чтобы:", opts:["Заряжать батарею","Измерять мощность и подстраивать согласование антенны","Переключать SIM","Регулировать яркость"], correct:1, why:"Real-time антенная подстройка." },
+    { q:"Диплексер в антенном тракте делает:", opts:["Усиливает сигнал","Объединяет/разделяет диапазоны на одном фидере","Заряжает NFC","Регулирует громкость"], correct:1, why:"Частотное разделение на общей антенне." },
+    { q:"Встроенный RX-фильтр в TDD PA нужен для:", opts:["Приёма Band 40 в той же цепи, что и передача TDD","Зарядки батареи","Wi-Fi","NFC"], correct:0, why:"TDD-специфика: приём и передача на одной частоте." },
+    { q:"Diversity Switch Module (DSM) в приёмном тракте:", opts:["Усиливает звук","Коммутирует, какой диапазон/LNA подключен к приёмнику диверсити","Заряжает батарею","Управляет дисплеем"], correct:1, why:"Переключатель диапазонов диверсити." },
+    { q:"Пропала связь в одном диапазоне после перепайки PA — что смотреть?", opts:["Конкретный PA этого диапазона и его цепи согласования","NAND","Аудиокодек","Компас"], correct:0, why:"Локализация по конкретному тракту." }
+  ]
+},
+
+{
+  id: 14,
+  title: "SIM, ICEFALL, PCIe, тест-точки",
+  lecture: `
+    <p>Последняя тема — несколько отдельных, но важных для ремонта вещей: как устроен SIM-лоток, что такое ICEFALL, зачем нужны "подтягивающие" резисторы на линиях PCIe, и что такое тестовые точки на плате.</p>
+
+    <h2>SIM-лоток</h2>
+    <p>Определение того, вставлена SIM-карта или нет, происходит не программно, а чисто механически — прямо внутри самого разъёма стоит маленький переключатель, который физически замыкается, когда лоток с картой вставлен до конца.</p>
+
+    <div class="flow-block"><div class="flow-title">SIM</div><div class="flow"><div class="flow-node"><div class="t">SIM-лоток</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">SIM1_IO/CLK/RST</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">Модем</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+
+    <h2>ICEFALL — ещё один защищённый чип</h2>
+    <p>Это ещё одна отдельная микросхема безопасности (похожая по смыслу на SE2 из темы про NFC), она тоже связана с защищёнными сервисами, например с SIM-функциями. У неё есть своя обновляемая прошивка — то есть это не пассивная деталь, а полноценный маленький компьютер со своим кодом внутри.</p>
+
+    <div class="flow-block"><div class="flow-title">ICEFALL (secure element)</div><div class="flow"><div class="flow-node"><div class="t">AP</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">AP_TO_ICEFALL_FW_DWLD_REQ</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">ICEFALL</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+
+    <h3>Ключевые ножки SE2 (защищённый чип) (BCM20211CP)</h3><div class="pin-legend"><span class="pindir pindir-in">IN</span> сигнал заходит в чип &nbsp; <span class="pindir pindir-out">OUT</span> сигнал выходит из чипа &nbsp; <span class="pindir pindir-bi">BI</span> в обе стороны &nbsp; <span class="pindir pindir-pwr">PWR</span> питание</div><table><tr><th>Ножка</th><th>Направление</th><th>Что делает</th></tr><tr><td><code>SPI_CLK / SPI_MOSI / SPI_MISO</code></td><td><span class="pindir pindir-bi">BI</span></td><td>обмен данными по SPI с основным процессором</td></tr><tr><td><code>SPI_CS</code></td><td><span class="pindir pindir-in">IN</span></td><td>выбор именно этого чипа на шине</td></tr><tr><td><code>SPI_INT</code></td><td><span class="pindir pindir-out">OUT</span></td><td>чип сообщает о готовности данных</td></tr><tr><td><code>DB_TX / DB_RX</code></td><td><span class="pindir pindir-bi">BI</span></td><td>отдельный последовательный канал для отладки</td></tr><tr><td><code>SWP</code></td><td><span class="pindir pindir-bi">BI</span></td><td>линия single-wire protocol — связь с SIM/NFC для платежей</td></tr><tr><td><code>REG_PU</code></td><td><span class="pindir pindir-in">IN</span></td><td>включение внутреннего регулятора питания чипа</td></tr><tr><td><code>VDDIO / VDD1P2 / VDD1P8</code></td><td><span class="pindir pindir-pwr">PWR</span></td><td>несколько линий питания под разные внутренние напряжения чипа</td></tr></table>
+<h2>Подтягивающие резисторы на линиях PCIe</h2>
+    <p>На линиях сброса PCIe (тех самых, которые мы разбирали в темах про модем и хранилище) стоят резисторы, которые "подтягивают" эти линии к определённому уровню. Смысл в том, чтобы в момент включения платы эти линии сразу имели чёткое, предсказуемое состояние, а не "плавали" в неопределённости — иначе плата могла бы иногда не стартовать правильно.</p>
+
+    <div class="flow-block"><div class="flow-title">Стартовое состояние PCIe</div><div class="flow"><div class="flow-node"><div class="t">AP</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.00s;"></div></div><div class="flow-node"><div class="t">PCIe reset pull-ups</div></div><div class="flow-connector"><div class="flow-dot" style="animation-delay:0.15s;"></div></div><div class="flow-node"><div class="t">BB rail</div></div></div><div class="flow-hint">Прокрути схему пальцем влево/вправо →</div></div>
+
+    <h2>Тестовые точки на плате</h2>
+    <p>По всей плате разбросано огромное количество маленьких контактных площадок, подписанных <code>TP</code> с номером. Это не детали, а просто удобные места, куда можно поставить щуп мультиметра или осциллографа, чтобы проверить сигнал — без необходимости что-либо выпаивать. Они были придуманы прежде всего для заводского тестирования, но полезны и при ремонте — не нужно гадать, где искать конкретную линию.</p>
+
+    <div class="fixbox"><div class="ft">Примеры из практики</div><div class="fix-item"><div class="fs">Телефон вообще не видит SIM-карту, хотя эта же карта нормально работает в другом телефоне.</div><div class="fc"><b>Что проверить:</b> механический переключатель детекта прямо в самом SIM-лотке и линии <code>SIM1_IO/CLK/RST</code>. Часто причина в окислении контактов лотка после попадания влаги.</div></div><div class="fix-item"><div class="fs">После замены хранилища (NAND) телефон не проходит восстановление в Finder/iTunes, зависает на определённом проценте.</div><div class="fc"><b>Что проверить:</b> подтягивающие резисторы на линиях сброса PCIe. Если стартовое состояние этих линий 'плавает', связь по PCIe становится нестабильной именно во время такой операции.</div></div></div>
+    <div class="keybox"><div class="kt">Запомни эти названия</div><div class="kgroup"><div class="klabel">МИКРОСХЕМЫ</div><span class="pill">ICEFALL</span></div><div class="kgroup"><div class="klabel">ЛИНИИ / СИГНАЛЫ</div><span class="pill">SIM1_IO/CLK/RST</span><span class="pill">TP (тестовые точки)</span></div></div>
+`,
+  questions: [
+    { q:"SIM_DETECT формируется:", opts:["Программно","Механическим/оптическим переключателем в разъёме","Отдельной микросхемой","Через NFC"], correct:1, why:"Физический детект в самом лотке." },
+    { q:"ICEFALL в радиосхеме связан с:", opts:["Дисплеем","Защищённым элементом для платежей/SIM-сервисов","Аудиокодеком","Камерой"], correct:1, why:"Secure element блок." },
+    { q:"AP_TO_ICEFALL_FW_DWLD_REQ говорит о том, что ICEFALL — это:", opts:["Просто резистор","Чип с собственной обновляемой прошивкой","Конденсатор","Катушка"], correct:1, why:"Запрос загрузки прошивки в чип." },
+    { q:"Резисторы, подтягивающие линии PCIe reset 'к BB rail', нужны, чтобы:", opts:["Улучшить звук","Задать определённое стартовое состояние линий сброса при включении","Увеличить яркость","Определить SIM"], correct:1, why:"Стартовое состояние линий важно для корректного старта." },
+    { q:"Тестовые точки (TP) на плате в первую очередь предназначены для:", opts:["Декора","Заводского тестирования и диагностики без выпаивания деталей","Зарядки батареи","Охлаждения"], correct:1, why:"Контрольные площадки для прозвонки." },
+    { q:"BOOT_CONFIG страппинги определяют:", opts:["Громкость по умолчанию","Режим загрузки платы (например SPI0 или NVMe)","Яркость дисплея","Выбор SIM"], correct:1, why:"Загрузочная конфигурация." }
+  ]
+},
+
+{
+  id: 15,
+  title: "ESD-диоды защиты",
+  lecture: `
+    <p>Почти рядом с каждым внешним разъёмом телефона (USB/Lightning, SIM-лоток, разъём наушников, кнопки, шлейф камеры) на схеме стоят маленькие диоды с обозначением <code>DZ</code>. До этой темы мы их не разбирали отдельно — а зря, потому что для ремонта они одни из самых важных деталей на плате.</p>
+
+    <h2>Что такое ESD и зачем от него защищаться</h2>
+    <p>ESD (электростатический разряд) — это то же самое статическое электричество, которое иногда бьёт тебя, когда трогаешь дверную ручку зимой. На человеке это безобидно, а вот для крошечных транзисторов внутри микросхемы даже короткий статический разряд в несколько тысяч вольт может пробить их насквозь и убить чип за долю секунды. А ведь именно в разъёмы (USB, наушники, SIM) человек касается платы напрямую — поэтому именно там риск ESD-повреждения самый высокий.</p>
+
+    <h2>Как работает защитный диод</h2>
+    <p>Защитный ESD-диод стоит на линии сигнала как маленький параллельный "предохранительный клапан" — одной стороной он подключен к самой линии данных, а другой — к земле. Пока напряжение на линии в норме, диод никак не мешает сигналу. Но если вдруг приходит резкий скачок напряжения (статика, короткий разряд) — диод "открывается" на мгновение и сбрасывает этот скачок прямо в землю, не пропуская его дальше, к дорогому чипу.</p>
+
+    <div class="callout">Важная идея: эти диоды поставлены специально как "слабое звено". Инженеры сознательно сделали так, чтобы при перегрузке ломался именно дешёвый маленький диод ценой в доли цента — а не сама микросхема, которая стоит на порядки дороже и с которой гораздо сложнее работать при ремонте.</div>
+
+    <h2>Почему это важно при диагностике</h2>
+    <p>Когда такой диод "принимает удар" на себя, он часто сам превращается в подобие короткого замыкания на этой конкретной линии — то есть жертвует собой, но иногда остаётся в таком пробитом состоянии навсегда, продолжая "тянуть" линию в землю уже безо всякой пользы. Из-за этого линия перестаёт нормально работать, хотя сама "полезная" микросхема за ней жива и здорова.</p>
+    <p>Практический ремонтный приём: если конкретная функция (например, только микрофон, или только одна линия SIM, или только определённый USB-контакт) перестала работать именно после попадания влаги или статики — и именно рядом с разъёмом, а не где-то в глубине платы — есть смысл прозвонить именно эту линию на короткое замыкание и найти конкретный ESD-диод, который его даёт. Часто достаточно аккуратно выпаять именно этот один диод — функция восстанавливается, просто эта конкретная линия временно останется без ESD-защиты (что обычно приемлемо ради восстановления работоспособности).</p>
+
+    <h2>Как узнать защитный диод на схеме</h2>
+    <p>Ищи детали с обозначением <code>DZ</code> (иногда пишут просто <code>D</code>), которые стоят группами по несколько штук прямо рядом с разъёмами, и у каждой — только два вывода: один к сигнальной линии, другой к земле. В таблице деталей (BOM) у них часто указано конкретное рабочее напряжение — например, "5.5В" или "6.8В" — это порог, выше которого диод начинает "срабатывать" и сбрасывать напряжение в землю.</p>
+
+    <div class="fixbox"><div class="ft">Примеры из практики</div>
+    <div class="fix-item"><div class="fs">После попадания телефона в воду перестал работать только один конкретный микрофон, остальные функции в порядке.</div><div class="fc"><b>Что проверить:</b> прозвони линию именно этого микрофона на КЗ у самого разъёма/шлейфа. Часто виноват именно пробитый ESD-диод рядом с этой линией, а не сам кодек.</div></div>
+    <div class="fix-item"><div class="fs">После статического разряда (например, зимой, при подключении кабеля) один конкретный контакт USB перестал определяться, остальные работают.</div><div class="fc"><b>Что проверить:</b> ESD-диоды возле USB-разъёма на именно этой линии данных. Аккуратное удаление пробитого диода часто восстанавливает работу этой линии.</div></div>
+    </div>
+
+    <div class="keybox"><div class="kt">Запомни эти названия</div><div class="kgroup"><div class="klabel">МИКРОСХЕМЫ / ДЕТАЛИ</div><span class="pill">DZ (ESD-диод)</span></div><div class="kgroup"><div class="klabel">ЛИНИИ / СИГНАЛЫ</div><span class="pill">GND</span></div></div>
+`,
+  questions: [
+    { q:"ESD расшифровывается и означает:", opts:["Electric Signal Data", "Электростатический разряд (статическое электричество)", "Название разъёма", "Тип конденсатора"], correct:1, why:"Разряд накопленного статического электричества." },
+    { q:"Зачем инженеры специально ставят слабые/дешёвые ESD-диоды рядом с разъёмами?", opts:["Просто для красоты платы", "Чтобы при перегрузке ломался именно дешёвый диод, а не дорогая микросхема за ним", "Чтобы увеличить громкость", "Чтобы уменьшить вес платы"], correct:1, why:"ESD-диод — специально предусмотренное 'слабое звено'." },
+    { q:"Как обычно ведёт себя пробитый ESD-диод после удара статикой?", opts:["Полностью отключается от платы сам собой", "Часто превращается в короткое замыкание на этой линии", "Начинает работать быстрее", "Увеличивает напряжение линии"], correct:1, why:"Пробитый диод обычно 'тянет' линию в землю, вызывая КЗ." },
+    { q:"Одна конкретная функция (например, микрофон) отказала именно после попадания жидкости, у самого разъёма. Что логично проверить в первую очередь?", opts:["Весь процессор целиком", "ESD-диод именно на этой линии, рядом с разъёмом", "Батарею", "NAND"], correct:1, why:"Локальная проблема у разъёма — типичный случай пробитого ESD-диода." },
+    { q:"После удаления повреждённого ESD-диода функция обычно:", opts:["Не восстанавливается никогда", "Восстанавливается, но эта линия остаётся без защиты от статики впредь", "Восстанавливается и защита остаётся как была", "Ломает всю плату"], correct:1, why:"Компромисс: работоспособность важнее временно потерянной защиты одной линии." }
+  ]
+},
+
+{
+  id: 16,
+  title: "Шпаргалка: все сокращения",
+  lecture: `
+    <p>Финальная тема — не новый материал, а сборник вообще всех сокращений курса на одной странице. Используй её как справочник: не нужно листать 15 тем в поисках, что означает конкретная буква — здесь всё сразу.</p>
+
+    <h2>Обозначения деталей (RefDes)</h2>
+    <table>
+      <tr><th>Буква</th><th>Деталь</th></tr>
+      <tr><td>C</td><td>Конденсатор</td></tr>
+      <tr><td>R</td><td>Резистор</td></tr>
+      <tr><td>L</td><td>Катушка индуктивности</td></tr>
+      <tr><td>FL</td><td>Ферритовая бусина / фильтр</td></tr>
+      <tr><td>D, DZ</td><td>Диод / стабилитрон (DZ часто — ESD-защита)</td></tr>
+      <tr><td>Q</td><td>Транзистор</td></tr>
+      <tr><td>U</td><td>Микросхема</td></tr>
+      <tr><td>J</td><td>Разъём</td></tr>
+      <tr><td>Y</td><td>Кварц / резонатор</td></tr>
+      <tr><td>TP</td><td>Тестовая точка (не деталь)</td></tr>
+      <tr><td>XW</td><td>Перемычка 0 Ом</td></tr>
+      <tr><td>BS</td><td>Точка привязки к земле шасси</td></tr>
+    </table>
+
+    <h2>Префиксы и суффиксы имён линий</h2>
+    <table>
+      <tr><th>Обозначение</th><th>Что значит</th></tr>
+      <tr><td><code>PP_</code></td><td>Линия питания (часто с напряжением в имени: PP1V8_ = 1.8В)</td></tr>
+      <tr><td><code>_TO_</code></td><td>Направление: ОТ первого чипа К второму</td></tr>
+      <tr><td><code>_L</code></td><td>Сигнал активен при низком напряжении</td></tr>
+      <tr><td><code>_H</code></td><td>Сигнал активен при высоком напряжении</td></tr>
+      <tr><td><code>BI_</code></td><td>Двунаправленный сигнал</td></tr>
+      <tr><td><code>_CONN</code></td><td>Та же линия, но уже после разъёма/шлейфа</td></tr>
+      <tr><td><code>90_</code></td><td>Дифференциальная пара, 90 Ом (USB, MIPI)</td></tr>
+      <tr><td><code>50_</code></td><td>ВЧ-линия, 50 Ом (антенны, радиотракт)</td></tr>
+      <tr><td><code>_RF</code></td><td>Линия/деталь принадлежит радиоплате, а не основной</td></tr>
+      <tr><td><code>NC</code></td><td>Ножка чипа намеренно не подключена</td></tr>
+    </table>
+
+    <h2>Шины связи между чипами</h2>
+    <table>
+      <tr><th>Шина</th><th>Проводов</th><th>Особенность</th></tr>
+      <tr><td>UART</td><td>2 (TX, RX)</td><td>Простейшая, один провод в каждую сторону</td></tr>
+      <tr><td>SPI</td><td>4 (SCLK, MOSI, MISO, CS)</td><td>Каждое устройство на шине — своя линия CS</td></tr>
+      <tr><td>I2C</td><td>2 (SCL, SDA)</td><td>Много устройств на двух проводах, у каждого свой адрес</td></tr>
+      <tr><td>MIPI</td><td>несколько дифпар</td><td>Только для быстрого видео (экран, камера)</td></tr>
+      <tr><td>PCIe</td><td>несколько дифпар</td><td>Как в SSD компьютеров — для NAND, Wi-Fi, модема</td></tr>
+    </table>
+
+    <h2>Пометки в спецификации (BOM)</h2>
+    <table>
+      <tr><th>Пометка</th><th>Значение</th></tr>
+      <tr><td>CRITICAL</td><td>Замена только оригиналом</td></tr>
+      <tr><td>NOSTUFF / OMIT</td><td>Деталь не запаяна физически, хотя место есть</td></tr>
+      <tr><td>ALTERNATE</td><td>Разрешённый заменитель</td></tr>
+      <tr><td>ROOM=XXX</td><td>Физическая зона платы, где искать деталь</td></tr>
+    </table>
+
+    <h2>Значки направления ножек</h2>
+    <table>
+      <tr><th>Значок</th><th>Значение</th></tr>
+      <tr><td>IN</td><td>Сигнал заходит в чип</td></tr>
+      <tr><td>OUT</td><td>Сигнал выходит из чипа</td></tr>
+      <tr><td>BI</td><td>В обе стороны</td></tr>
+      <tr><td>PP / PWR</td><td>Вывод питания</td></tr>
+    </table>
+
+    <h2>Главные микросхемы курса — что за что отвечает</h2>
+    <table>
+      <tr><th>Чип</th><th>Отвечает за</th></tr>
+      <tr><td>Tigris (U2101)</td><td>Заряд батареи, выбор источника питания</td></tr>
+      <tr><td>Tristar (U4001)</td><td>USB-данные, определение аксессуара</td></tr>
+      <tr><td>PMU</td><td>Все рельсы питания платы (BUCK/LDO)</td></tr>
+      <tr><td>NAND (U1701)</td><td>Хранилище (память телефона)</td></tr>
+      <tr><td>Caltra (U3101)</td><td>Аудиокодек — микрофоны, наушники</td></tr>
+      <tr><td>Speaker Amp 1/2</td><td>Усилители динамиков</td></tr>
+      <tr><td>Chestnut (U3703)</td><td>Аналоговое питание матрицы дисплея</td></tr>
+      <tr><td>U3701</td><td>Драйвер подсветки дисплея</td></tr>
+      <tr><td>Carbon / Magnesium / Phosphorus</td><td>Акселерометр+гироскоп / компас / барометр</td></tr>
+      <tr><td>Wi-Fi/BT модуль</td><td>Wi-Fi и Bluetooth (один чип на двоих)</td></tr>
+      <tr><td>Baseband PMU (PMD9645)</td><td>Питание модема</td></tr>
+      <tr><td>Модем (MDM9645)</td><td>Мобильная связь</td></tr>
+      <tr><td>XCVR0/XCVR1</td><td>Трансиверы — превращают цифру в радиосигнал</td></tr>
+      <tr><td>PA (разные)</td><td>Усилители мощности передачи</td></tr>
+      <tr><td>SE2 / ICEFALL</td><td>Защищённое хранилище платёжных данных</td></tr>
+    </table>
+
+    <div class="callout">Если забыл, к какой теме относится конкретный чип или обозначение — воспользуйся поиском по странице (Ctrl+F / поиск на телефоне) прямо в открытом курсе.</div>
+`,
+  questions: [
+    { q:"PP1V2_SOC — что означает эта запись?", opts:["Название чипа", "Линия питания на 1.2В для SoC", "Тестовая точка", "Разъём"], correct:1, why:"PP_ + число = напряжение линии питания." },
+    { q:"Какая шина требует отдельную линию CS на каждое подключённое устройство?", opts:["I2C", "SPI", "UART", "MIPI"], correct:1, why:"У SPI — своя линия выбора устройства на каждый чип." },
+    { q:"NOSTUFF в BOM означает:", opts:["Критичная деталь", "Деталь физически не запаяна на плате", "Аналог детали", "Тестовая точка"], correct:1, why:"Место есть, деталь не установлена." },
+    { q:"Какая микросхема отвечает за заряд батареи и выбор источника питания?", opts:["Tristar", "Tigris", "Caltra", "PMD9645"], correct:1, why:"Tigris — charger IC." },
+    { q:"Хранилище (память) телефона подключено к процессору через какой интерфейс?", opts:["Классическую параллельную шину", "PCIe", "I2C", "UART"], correct:1, why:"Современный NVMe-подобный интерфейс." },
+    { q:"ESD-диоды рядом с разъёмами ставят специально, чтобы:", opts:["Улучшить звук", "Первыми принять удар статики вместо дорогой микросхемы", "Увеличить яркость", "Ускорить зарядку"], correct:1, why:"Диод — сознательно предусмотренное 'слабое звено'." }
+  ]
+}
+
+];
+
+// ===================== PROGRESS (localStorage) =====================
+function loadProgress(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return { unlocked: [1], bestScores: {}, lastDay: 1, lastTab: "lecture" };
+}
+function saveProgress(p){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); }catch(e){}
+}
+let progress = loadProgress();
+if(!progress.lastDay) progress.lastDay = 1;
+if(!progress.lastTab) progress.lastTab = "lecture";
+
+function isUnlocked(dayId){ return FREE_ROAM || progress.unlocked.includes(dayId); }
+function unlockNext(dayId){
+  const next = dayId + 1;
+  if(COURSE.find(d=>d.id===next) && !progress.unlocked.includes(next)){
+    progress.unlocked.push(next);
+    saveProgress(progress);
+    return next;
+  }
+  return null;
+}
+
+// ===================== STATE =====================
+let currentDay = COURSE.find(d => d.id === progress.lastDay) ? progress.lastDay : 1;
+let currentTab = progress.lastTab === 'test' ? 'test' : 'lecture';
+if(!isUnlocked(currentDay)) currentDay = 1;
+let answers = {};
+let submitted = false;
+
+// ===================== RENDER =====================
+function renderNav(){
+  const nav = document.getElementById('daysNav');
+  nav.innerHTML = '';
+  COURSE.forEach(d => {
+    const btn = document.createElement('button');
+    const unlocked = isUnlocked(d.id);
+    btn.className = 'day-btn' + (d.id === currentDay ? ' active' : '');
+    btn.disabled = !unlocked;
+    const best = progress.bestScores[d.id];
+    const mark = best && best.pct >= PASS_THRESHOLD*100 ? ' ✓' : '';
+    btn.innerHTML = `<span class="num">${d.id}</span><span>${d.title}${mark}</span>`;
+    if(unlocked){
+      btn.onclick = () => {
+        currentDay = d.id; currentTab='lecture'; answers={}; submitted=false; render();
+        if(window.innerWidth <= 720){
+          const det = document.getElementById('daysDetails');
+          if(det) det.open = false;
+        }
+        window.scrollTo({top:0, behavior:'smooth'});
+      };
+    }
+    nav.appendChild(btn);
+  });
+}
+
+function renderMain(){
+  const main = document.getElementById('mainArea');
+  const day = COURSE.find(d => d.id === currentDay);
+
+  if(!isUnlocked(day.id)){
+    main.innerHTML = `<div class="locked-note">Тема ${day.id} откроется после прохождения предыдущей на 85%+.</div>`;
+    return;
+  }
+
+  let html = `
+    <div class="tabs">
+      <button class="tab ${currentTab==='lecture'?'active':''}" onclick="setTab('lecture')">Конспект</button>
+      <button class="tab ${currentTab==='test'?'active':''}" onclick="setTab('test')">Тест</button>
+    </div>
+  `;
+
+  if(currentTab === 'lecture'){
+    html += day.lecture;
+    html += `<div style="margin-top:20px;"><button class="btn" onclick="goToTest()">Перейти к тесту →</button></div>`;
+  } else {
+    html += renderQuiz(day);
+  }
+
+  html += `
+    <div class="stamp">
+      <div><b>Курс</b>iPhone 7 (D10)</div>
+      <div><b>Тема</b>${String(day.id).padStart(2,'0')} / ${COURSE.length} — ${day.title}</div>
+      <div><b>Ред.</b>1.0</div>
+      <div><b>Порог</b>${Math.round(PASS_THRESHOLD*100)}%</div>
+    </div>
+  `;
+
+  main.innerHTML = html;
+}
+
+function renderQuiz(day){
+  let html = '';
+
+  if(submitted){
+    const total = day.questions.length;
+    let correctCount = 0;
+    day.questions.forEach((q,i) => { if(answers[i] === q.correct) correctCount++; });
+    const pct = Math.round(correctCount/total*100);
+    const passed = (correctCount/total) >= PASS_THRESHOLD;
+
+    let statusLine;
+    let nextTopicId = null;
+    if(passed){
+      nextTopicId = unlockNext(day.id);
+      statusLine = nextTopicId ? `Отлично! Тема ${nextTopicId} разблокирована.` : `Отлично! Это была последняя тема курса.`;
+    } else {
+      statusLine = `Порог для перехода дальше — ${Math.round(PASS_THRESHOLD*100)}%. Пересдай, когда пересмотришь конспект.`;
+    }
+
+    progress.bestScores[day.id] = (progress.bestScores[day.id] && progress.bestScores[day.id].pct > pct)
+      ? progress.bestScores[day.id] : { correct: correctCount, total, pct };
+    saveProgress(progress);
+
+    html += `
+      <div class="score-box">
+        <div>РЕЗУЛЬТАТ</div>
+        <div class="big">${correctCount} / ${total} (${pct}%)</div>
+        <div style="color:${passed?'var(--ok)':'var(--bad)'}; margin-top:6px; font-family:var(--sans); font-size:16.25px;">${statusLine}</div>
+      </div>
+    `;
+
+    if(passed && nextTopicId){
+      html += `
+        <div class="callout" style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;">
+          <span>Перейти к теме ${nextTopicId} прямо сейчас?</span>
+          <span>
+            <button class="btn" style="margin-top:0;" onclick="goToNextTopic(${nextTopicId})">Да, дальше →</button>
+            <button class="btn secondary" style="margin-top:0;" onclick="stayHere()">Остаться здесь</button>
+          </span>
+        </div>
+      `;
+    }
+  }
+
+  day.questions.forEach((q,i) => {
+    html += `<div class="q"><div class="qtext">${i+1}. ${q.q}</div>`;
+    q.opts.forEach((opt,j) => {
+      let cls = 'opt';
+      if(submitted){
+        if(j === q.correct) cls += ' correct';
+        else if(answers[i] === j) cls += ' wrong';
+      }
+      html += `
+        <label class="${cls}">
+          <input type="radio" name="q${i}" value="${j}"
+            ${answers[i]===j?'checked':''}
+            ${submitted?'disabled':''}
+            onchange="selectAnswer(${i},${j})">
+          <span>${opt}</span>
+        </label>
+      `;
+    });
+    if(submitted){
+      html += `<div class="explain">${q.why}</div>`;
+    }
+    html += `</div>`;
+  });
+
+  if(!submitted){
+    html += `<button class="btn" onclick="submitQuiz()">Проверить ответы</button>`;
+  } else {
+    html += `<button class="btn secondary" onclick="retryQuiz()">Пройти заново</button>`;
+  }
+
+  return html;
+}
+
+function setTab(tab){ currentTab = tab; render(); }
+function goToTest(){
+  currentTab = 'test'; answers = {}; submitted = false;
+  render();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function goToNextTopic(nextId){
+  currentDay = nextId; currentTab = 'lecture'; answers = {}; submitted = false;
+  render();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function stayHere(){
+  const firstQ = document.querySelector('.q');
+  if(firstQ) firstQ.scrollIntoView({behavior:'smooth', block:'start'});
+}
+function selectAnswer(i,j){ answers[i] = j; }
+function submitQuiz(){ submitted = true; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+function retryQuiz(){ answers = {}; submitted = false; render(); window.scrollTo({top:0, behavior:'smooth'}); }
+
+function render(){
+  renderNav();
+  renderMain();
+  progress.lastDay = currentDay;
+  progress.lastTab = currentTab;
+  saveProgress(progress);
+}
+
+const freeRoamNoteEl = document.getElementById('freeRoamNote');
+if(freeRoamNoteEl && FREE_ROAM){ freeRoamNoteEl.style.display = 'block'; }
+
+const daysDetailsInit = document.getElementById('daysDetails');
+if(daysDetailsInit && window.innerWidth <= 720){ daysDetailsInit.open = false; }
+
+render();
+</script>
+</body>
+</html>
